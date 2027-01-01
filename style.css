@@ -15,7 +15,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--kerb);outline-offset:2px;box-shadow:0 0 0 2px #12171a}
 .top{background:var(--sign);color:#fff;padding:26px 0 22px}
 .top .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;justify-content:space-between}
-.top h1{font-size:clamp(34px,5vw,52px)}.top p{margin:0;font-size:17px}
+.top h1{font-size:clamp(34px,5vw,52px)}.top p{margin:0;font-size:17px}.tools{display:flex;gap:18px;margin-left:auto;font-size:17px}.tools a{color:#fff}
 /* the first row of the lot */
 .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:1680px;margin:auto}
 .row[hidden]{display:none}.row button{position:relative;background:none;border:0;border-left:6px solid var(--line);padding:34px 8px 26px;display:block}

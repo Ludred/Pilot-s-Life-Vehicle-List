@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilot's Life Peds</title>
+<meta name="description" content="Every ped and skin on Pilot's Life, with pictures, IDs, gangs and groups.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="peds.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Pilot's Life Peds</h1>
+    <p id="lead">Find any skin, then click its plate to copy the ID.</p>
+    <nav class="tools"><a href="index.html">Vehicles</a><a href="gps.html">GPS editor</a></nav>
+  </div>
+</header>
+<div class="lineup" id="row" aria-label="A few peds"></div>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="find four">
+      <label class="sr" for="q">Search by name, ID or model</label>
+      <input id="q" type="search" placeholder="Name, ID or model" autocomplete="off" spellcheck="false">
+      <label class="sr" for="region">Region</label>
+      <select id="region"></select>
+      <label class="sr" for="who">Men or women</label>
+      <select id="who"><option value="">Men and women</option><option value="m">Men</option><option value="w">Women</option></select>
+      <label class="sr" for="sort">Sort by</label>
+      <select id="sort"><option value="id">By ID</option><option value="name">By name</option></select>
+    </div>
+    <nav class="types" id="types" aria-label="Kind of ped"></nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <nav class="chips" id="groups" aria-label="Groups" hidden></nav>
+  <nav class="chips places" id="places" aria-label="Regions" hidden></nav>
+  <p class="count" id="count" role="status"></p>
+  <div class="lot peds" id="lot"></div>
+  <div id="more"></div>
+</main>
+
+<dialog id="box" aria-labelledby="bname">
+  <div class="stage tall"><img id="bimg" alt=""><p id="bnone" hidden></p></div>
+  <div class="info">
+    <div class="head"><h2 id="bname"></h2><button class="plate big" id="bplate"></button></div>
+    <dl id="facts"></dl>
+    <div id="paint"><h3>Clothing colours</h3><p class="soft">The game picks one of these sets.</p><ul class="paint" id="colours"></ul></div>
+  </div>
+  <div class="acts"><button id="prev">Previous</button><button id="next">Next</button><button id="link">Copy link</button><button id="shut">Close</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data/peds.js"></script>
+<script src="peds.js"></script>
+</body>
+</html>

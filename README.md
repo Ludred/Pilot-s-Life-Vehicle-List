@@ -10,6 +10,16 @@ A static site with every vehicle on the server: pictures, IDs, colours, handling
 
 The site updates by itself a minute later. The editor sends nothing anywhere and keeps your draft in your browser. The data is in `data/dealerships.js`.
 
+## Peds
+
+`peds.html` shows every ped and skin. The data is in `data/peds.js`, one line per ped, and can be changed by hand: `name`, `type` (the section), `group` and `region`. A ped with `"none":"revealing"` is listed without a picture. Pictures are in `peds/`, the small ones in `peds/t/`, all drawn to the same scale.
+
+Links you can share: `peds.html#crew`, `#police/swat`, `#gangs/ballas`, `#army/vice-city`, and `#p-287` for one ped. `COPY_PREFIX` at the top of `peds.js` is the text in front of a copied ID, for example `'/skin '`.
+
+## Edit the GPS roads
+
+Open `gps.html` on the site (the link is at the top of the front page), and open your `pecore_gps_graph.pegg` in it. The file is not uploaded: the page works on your own computer and saves the changed file there. Keep a backup of the original. The page is a single file and also works by double-clicking it. On the site it uses the same map as the dealerships.
+
 ## Update the map
 
 Needs Python with numpy and Pillow.

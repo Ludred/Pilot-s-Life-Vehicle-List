@@ -1,0 +1,13 @@
+/* Peds stand in front of a height chart: one line every 50 cm. All pictures have the same scale, 2.1 m from top to bottom. */
+.lineup{display:flex;justify-content:center;max-width:1680px;margin:auto;height:300px;overflow:hidden;background:repeating-linear-gradient(to top,transparent 0 66.5px,var(--line) 66.5px 68.5px);background-position:0 -7px;border-bottom:7px solid var(--line)}
+.lineup button{flex:0 1 150px;height:100%;border:0;background:none;padding:0;display:flex;justify-content:center;pointer-events:none}.lineup img{flex:none;height:100%;width:auto;pointer-events:auto;clip-path:inset(0 18%)}.lineup button:hover img{transform:translateY(-6px)}
+@media(min-width:621px){.types{flex-wrap:wrap}}
+.find.four{grid-template-columns:minmax(0,1fr) 200px 170px 130px}
+.peds{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}.peds .bay{contain-intrinsic-size:auto 350px;padding-inline:10px}
+.peds .pic{aspect-ratio:240/336;background:none}.peds .pic::before,.tall::before{display:none}
+.peds .pic:not(.none){background:linear-gradient(var(--line) 0 0) 0 97.5%/100% 3px,linear-gradient(var(--line) 0 0) 0 74.9%/100% 1px,linear-gradient(var(--line) 0 0) 0 52%/100% 1px,linear-gradient(var(--line) 0 0) 0 29.1%/100% 1px,linear-gradient(var(--line) 0 0) 0 6.2%/100% 1px;background-repeat:no-repeat}
+.peds .pic.none{display:grid;place-items:center;padding:12px;aspect-ratio:240/336}
+.stage.tall{height:min(58dvh,600px);background:var(--lot)}.tall img{height:96%;width:auto;max-width:94%}
+#paint p{margin:4px 0 0}
+@media(max-width:900px){.find.four{grid-template-columns:1fr 1fr 1fr}.find.four input{grid-column:1/-1}.lineup button:nth-child(n+8){display:none}}
+@media(max-width:620px){.lineup{height:210px;background:none}.lineup button:nth-child(n+5){display:none}.peds{grid-template-columns:repeat(2,minmax(0,1fr))}.find.four select{padding-inline:6px}}
