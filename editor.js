@@ -46,7 +46,8 @@ const pins = async () => (await world).draw(D, S());
 $('name').oninput = () => { S().name = $('name').value; list(); pins(); save(); };
 $('area').onchange = () => { S().area = $('area').value.trim() || 'San Andreas'; $('area').value = S().area; list(); save(); };
 $('note').oninput = () => { S().note = $('note').value; save(); };
-$('pos').onchange = async () => { const m = $('pos').value.match(/-?\d+(?:\.\d+)?/g), s = S(); if (!$('pos').value.trim()) s.x = s.y = null; else if (m && m.length > 1) { s.x = +(+m[0]).toFixed(1); s.y = +(+m[1]).toFixed(1); } else toast('Write the position as x, y'); $('pos').value = pos(s); pins(); (await world).show(D, s, 5); save(); };
+// "x, y", or a whole AddPlayerClass / CreateVehicle line: the first number there is the skin or the model
+$('pos').onchange = async () => { let m = $('pos').value.match(/-?\d+(?:\.\d+)?/g); const s = S(); if (m && /AddPlayerClass|AddStaticVehicle|CreateVehicle/i.test($('pos').value)) m = m.slice(1); if (!$('pos').value.trim()) s.x = s.y = null; else if (m && m.length > 1) { s.x = +(+m[0]).toFixed(1); s.y = +(+m[1]).toFixed(1); } else toast('Write the position as x, y'); $('pos').value = pos(s); pins(); (await world).show(D, s, 5); save(); };
 const swap = d => { const i = near(d); [D[cur], D[i]] = [D[i], D[cur]]; cur = i; list(); save(); };
 $('up').onclick = () => swap(-1); $('down').onclick = () => swap(1);
 $('add').onclick = () => { D.push({ name: 'New dealership', area: S() ? S().area : 'San Andreas', x: null, y: null, note: '', vehicles: [] }); cur = D.length - 1; draw(true); $('name').focus(); $('name').select(); };
@@ -70,8 +71,10 @@ $('find').oninput = hits;
 $('find').onkeydown = e => { if (e.key === 'Enter' && H[h]) { e.preventDefault(); take(H[h]); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); h = Math.max(0, Math.min(H.length - 1, h + (e.key === 'ArrowDown' ? 1 : -1))); [...$('hits').children].forEach((b, i) => { b.classList.toggle('on', i === h); if (i === h) b.scrollIntoView({ block: 'nearest' }); }); } else if (e.key === 'Escape') { $('find').value = ''; hits(); } };
 $('rows').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); $('find').focus(); } };
 // "411 250000", "Infernus $250,000", "411, Infernus, 250k", "{411, 250000},"
+// names the server uses that differ from the ones in the game files
+const ALSO = { limousine: 409, 'hotring regular': 494, 'hotring racer a': 502, 'hotring racer b': 503, 'bloodring banger a': 504, 'monster a': 556, 'monster b': 557, 'monster truck': 444, 'picador': 600, 'police car lspd': 596, 'police car sfpd': 597, 'police car lvpd': 598, 'police ranger': 599, 'firetruck': 407, 'firetruck ladder': 544, 'trashmaster': 408, 'article trailer': 435, 'article trailer 2': 450, 'article trailer 3': 591, 'petrol trailer': 584, 'bf injection': 424, 'fbi rancher': 490, 'blista compact': 496, 'mr whoopee': 423, 'dft 30': 578, 'hotdog': 588, 'tow truck': 525, 'quad': 471, 'news van': 582, 'cement truck': 524 };
 function one(t) {
-  const q = plain(t); if (!q) return null; const lead = t.match(/^\D{0,2}(\d{3,5})\b/); if (lead && byId.has(+lead[1])) return { v: byId.get(+lead[1]), n: 1 };
+  const q = plain(t); if (!q) return null; if (ALSO[q] && byId.has(ALSO[q])) return { v: byId.get(ALSO[q]), n: 1 }; const lead = t.match(/^\D{0,2}(\d{3,5})\b/); if (lead && byId.has(+lead[1])) return { v: byId.get(+lead[1]), n: 1 };
   let m = V.filter(v => plain(v.name) === q || plain(v.model) === q); if (!m.length) m = V.filter(v => plain(v.name).replace(/ /g, '') === q.replace(/ /g, '')); return m.length ? { v: m[0], n: m.length } : null;
 }
 function line(t) {

@@ -27,7 +27,7 @@ window.WorldMap = (() => {
           L.marker(at(s), { icon: L.divIcon({ className: 'pin' + (s === on ? ' on' : ''), html: t, iconSize: null }), title: s.name + (s.area ? ', ' + s.area : ''), alt: s.name, keyboard: true, zIndexOffset: s === on ? 1000 : 0 }).on('click', () => pick && pick(s)).addTo(pins);
         }
       },
-      show(shops, on, zoom = M.top - 1) {
+      show(shops, on, zoom = M.top) {
         map.invalidateSize(); const p = shops.filter(placed);
         if (on && placed(on)) map.setView(at(on), Math.max(zoom, map.getZoom())); else if (!on && p.length) map.fitBounds(L.latLngBounds(p.map(at)).pad(.25), { maxZoom: M.top - 1 });
       } };
