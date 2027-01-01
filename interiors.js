@@ -3,7 +3,7 @@
 const COPY_PREFIX = '';
 const ROW = ['mafcas', 'bar1', 'fdburg', 'pdomes2', 'mendez1'];                                 // the row at the top
 const TYPES = [['all', 'All'], ['homes', 'Homes'], ['safe', 'Safehouses'], ['houses', 'Empty houses'], ['shops', 'Shops'], ['clothes', 'Clothes and barbers'], ['guns', 'Ammu-Nation'], ['food', 'Food'], ['night', 'Bars and clubs'], ['casino', 'Casinos'], ['sport', 'Gyms and stadiums'], ['police', 'Police'], ['public', 'Public'], ['work', 'Work'], ['planes', 'Planes']];
-const PLACES = ['San Andreas', 'Vice City', 'Liberty City', 'Cottonmouth', 'Perra'];
+const PLACES = ['San Andreas', 'Vice City', 'Liberty City', 'Cottonmouth', 'Redland', 'Perra'];
 const $ = id => document.getElementById(id), V = window.INTERIORS, byKey = new Map(V.map(v => [v.key, v])), label = Object.fromEntries(TYPES);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), slug = s => plain(s).replace(/ /g, '-');
@@ -23,6 +23,7 @@ async function copy(text, said) {
 const copyId = v => copy(COPY_PREFIX + v.interior, 'Copied ' + COPY_PREFIX + v.interior);
 const xyz = p => p.join(', '), copyPos = v => copy(xyz(v.pos), 'Copied the position in ' + v.name);
 const pawn = v => `SetPlayerInterior(playerid, ${v.interior});\nSetPlayerPos(playerid, ${v.pos.map(x => x.toFixed(2)).join(', ')});\nSetPlayerFacingAngle(playerid, ${v.angle.toFixed(1)});`;
+const cgoto = v => `/cgoto ${v.pos.map(x => x.toFixed(2)).join(' ')} ${v.interior}`, copyCgoto = v => copy(cgoto(v), 'Copied ' + cgoto(v));
 const plate = (v, big = '') => { const b = el('button', { className: 'plate' + big, textContent: v.interior, title: 'Copy interior ID ' + v.interior }); b.setAttribute('aria-label', 'Copy interior ID ' + v.interior + ', ' + v.name); b.onclick = () => copyId(v); return b; };
 
 // ---------- the list
@@ -30,7 +31,8 @@ function bay(v) {
   const p = el('button', { className: 'pic' + (v.none ? ' none' : '') }); p.setAttribute('aria-label', 'Open ' + v.name); p.onclick = () => go('i-' + v.key);
   if (v.none) p.textContent = 'No picture yet'; else p.append(el('img', { src: 'interiors/t/' + v.key + '.webp', alt: '', loading: 'lazy', width: 400, height: 250 }));
   const c = el('button', { className: 'model', textContent: 'Copy position', title: xyz(v.pos) }); c.onclick = () => copyPos(v);
-  return el('article', { className: 'bay' }, p, el('h2', { className: 'name' }, v.name, el('small', { textContent: v.place + (v.all ? ', ' + v.all + (v.all === 1 ? ' door' : ' doors') : v.open ? ', open map' : ', no door') })), el('div', { className: 'foot' }, plate(v), c));
+  const g = el('button', { className: 'model', textContent: 'Copy /cgoto', title: cgoto(v) }); g.onclick = () => copyCgoto(v);
+  return el('article', { className: 'bay' }, p, el('h2', { className: 'name' }, v.name, el('small', { textContent: v.place + (v.all ? ', ' + v.all + (v.all === 1 ? ' door' : ' doors') : v.open ? ', open map' : ', no door') })), el('div', { className: 'foot' }, plate(v), c, g));
 }
 function more() { const a = state.shown.slice(state.n, state.n + STEP); state.n += a.length; $('lot').append(...a.map(bay)); }
 function score(v, q) { const n = plain(v.name); return String(v.interior) === q ? -1 : plain(v.marker || '') === q ? 0 : n === q ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : 4; }
@@ -53,7 +55,7 @@ function draw() {
 function picture(v, top) { $('bimg').src = 'interiors/' + v.key + (top ? '-top' : '') + '.webp'; $('bimg').alt = v.name + (top ? ', from above' : ', from the door'); $('bimg').classList.toggle('above', top); for (const b of $('angles').children) b.setAttribute('aria-pressed', (b.dataset.k === 'top') === top); }
 function show(v) {
   state.open = v; $('bname').textContent = v.name; $('bplate').replaceChildren(plate(v, ' big')); $('bimg').hidden = !!v.none; $('bnone').hidden = !v.none;
-  $('angles').replaceChildren(...(v.top ? [['in', 'From the door'], ['top', 'From above']] : []).map(([k, t]) => { const b = el('button', { textContent: t }); b.dataset.k = k; b.onclick = () => picture(v, k === 'top'); return b; }));
+  $('angles').replaceChildren(...(v.top ? [['in', 'Inside'], ['top', 'From above']] : []).map(([k, t]) => { const b = el('button', { textContent: t }); b.dataset.k = k; b.onclick = () => picture(v, k === 'top'); return b; }));
   if (v.none) { $('bimg').removeAttribute('src'); $('bnone').textContent = 'No picture yet'; } else picture(v, false);
   const F = [['Interior ID', v.interior], ['Position', xyz(v.pos)], ['Facing', v.angle + '°'], ['Marker name', v.marker], ['Listed under', label[v.type]], ['Map', v.place]];
   $('facts').replaceChildren(...F.filter(([, x]) => x !== undefined && x !== '').map(([k, x]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: x }))));
@@ -63,7 +65,7 @@ function show(v) {
   if (!$('box').open) $('box').showModal(); $('box').scrollTop = 0;
 }
 const step = d => { const n = state.shown[state.shown.indexOf(state.open) + d]; if (n) go('i-' + n.key); };
-$('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => $('box').close(); $('link').onclick = () => copy(location.href, 'Copied the link to ' + state.open.name); $('pos').onclick = () => copyPos(state.open); $('pawn').onclick = () => copy(pawn(state.open), 'Copied the Pawn code');
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => $('box').close(); $('link').onclick = () => copy(location.href, 'Copied the link to ' + state.open.name); $('pos').onclick = () => copyPos(state.open); $('pawn').onclick = () => copy(pawn(state.open), 'Copied the Pawn code'); $('cgoto').onclick = () => copyCgoto(state.open);
 $('box').onclick = e => { if (e.target === $('box')) $('box').close(); };
 $('box').addEventListener('close', () => { state.open = null; if (/^#i-/.test(location.hash)) go(link()); });
 $('box').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });

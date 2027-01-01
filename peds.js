@@ -22,6 +22,7 @@ async function copy(text, said) {
   toast(said);
 }
 const copyId = v => copy(COPY_PREFIX + v.id, 'Copied ' + COPY_PREFIX + v.id);
+const vskin = v => `/vskin ${v.id}`, copyVskin = v => copy(vskin(v), 'Copied ' + vskin(v));
 const plate = v => { const b = el('button', { className: 'plate', textContent: v.id, title: 'Copy ID ' + v.id }); b.setAttribute('aria-label', 'Copy ID ' + v.id + ', ' + v.name); b.onclick = () => copyId(v); return b; };
 
 // ---------- the list
@@ -52,7 +53,7 @@ function draw() {
 
 // ---------- one ped
 function show(v) {
-  state.open = v; $('bname').textContent = v.name; $('bplate').textContent = v.id; $('bplate').setAttribute('aria-label', 'Copy ID ' + v.id); $('bplate').onclick = () => copyId(v);
+  state.open = v; $('bname').textContent = v.name; $('bplate').textContent = v.id; $('bplate').setAttribute('aria-label', 'Copy ID ' + v.id); $('bplate').onclick = () => copyId(v); $('vskin').onclick = () => copyVskin(v);
   $('bimg').hidden = !!v.none; $('bnone').hidden = !v.none; if (v.none) { $('bimg').removeAttribute('src'); $('bnone').textContent = NONE[v.none] || 'No picture'; } else { $('bimg').src = 'peds/' + v.id + '.webp'; $('bimg').alt = v.name; }
   const F = [['Model name', v.model], ['Listed under', label[v.type] + (v.group ? ', ' + v.group : '')], ['Region', v.region], ['Height', v.height && v.height.toFixed(2) + ' m']];
   $('facts').replaceChildren(...F.filter(([, x]) => x).map(([k, x]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: x }))));

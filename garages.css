@@ -1,0 +1,9 @@
+.glist{display:grid;gap:10px;margin:16px 0 40px}
+.gbay{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
+.ginfo{min-width:0}
+.gname{font-size:22px;overflow-wrap:anywhere}
+.gmeta{margin:4px 0 0;color:var(--soft);font-size:15px}
+.gcopy{flex:none;min-height:44px;padding:0 14px;border-radius:7px;border:2px solid var(--plateink);background:var(--plate);color:var(--plateink);font:inherit;font-weight:600;cursor:pointer}
+.gcopy:hover{background-color:var(--kerb)}
+.empty{padding:40px 0;color:var(--soft)}
+@media(max-width:620px){.gbay{flex-direction:column;align-items:stretch}.gcopy{width:100%}}

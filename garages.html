@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilot's Life Garages</title>
+<meta name="description" content="Every garage on Pilot's Life: save garages, Pay 'n' Sprays and bomb shops, with positions.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="garages.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Pilot's Life Garages</h1>
+    <p id="lead">Click Copy position to copy where the garage is.</p>
+    <nav class="tools"><a href="index.html">Vehicles</a><a href="peds.html">Peds</a><a href="weapons.html">Weapons</a><a href="interiors.html">Interiors</a><a href="garages.html">Garages</a><a href="gps.html">GPS editor</a></nav>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="find">
+      <label class="sr" for="q">Search by name, garage or region</label>
+      <input id="q" type="search" placeholder="Name, garage or region" autocomplete="off" spellcheck="false">
+      <label class="sr" for="region">Region</label>
+      <select id="region"></select>
+      <label class="sr" for="type">Kind of garage</label>
+      <select id="type"></select>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="count" id="count" role="status"></p>
+  <div class="glist" id="list"></div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data/garages.js"></script>
+<script src="garages.js"></script>
+</body>
+</html>
