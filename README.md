@@ -27,10 +27,10 @@ Colours and fonts are at the top of `style.css`.
 Needs Node.js, and Python with numpy and Pillow.
 
 ```
-node tools/export_vehicles.js "D:\Games\GTA_SA_1.0"
+node tools/export_vehicles.js "C:\Games\GTA San Andreas"
 python tools/build_site.py vehicles_upload
 ```
 
 The builder skips pictures that already exist, so you can stop it and start it again. `--redo --ids 411` draws one vehicle again. Names, handling and colours are read fresh every time.
 
-Don't push `vehicles_upload` to GitHub: those are other people's models. `.gitignore` already keeps it out. 
+Don't push `vehicles_upload` to GitHub: those are other people's models. `.gitignore` already keeps it out.

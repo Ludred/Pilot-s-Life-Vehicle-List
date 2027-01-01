@@ -111,6 +111,7 @@ def kids(b,o,e):
     while o+12<=e:
         t,s,v=struct.unpack_from('<III',b,o)
         if t==0 and s==0: return
+        if o+12+s>len(b) and o+12+(s&0xffffff)<=len(b): s&=0xffffff         # some models have a scrambled size here
         yield t,o+12,min(o+12+s,len(b)),v; o+=12+s
 def geometry(b,o,e):
     g=dict(tex=[],col=[],v=np.zeros((0,3)),n=None,uv=None,t=np.zeros((0,3),int),m=np.zeros(0,int)); bm=None
@@ -228,7 +229,17 @@ def assemble(F,v,extras='auto'):
             c=[(h>>4*i)&15 for i in range(3)]; c=[x for x in c if x<15]
             if h and c: show.add('extra%d'%(c[0]+1))
     elif extras!='none': show={'extra'+x.strip() for x in extras.split(',')}
+    for i,f in enumerate(fr):                                            # doors, bonnet, boot, bumpers: the game uses the place of the hinge (..._dummy) and ignores the turn of the part itself
+        if re.match(r'(door_|bonnet|boot|bump_|wing_).*_ok$',f[0].lower()) and f[2]>=0 and fr[f[2]][0].lower().endswith('_dummy') and np.abs(f[1]-fr[f[2]][1]).max()>.01:
+            X=np.linalg.inv(f[1])@fr[f[2]][1]; S={i}
+            for j in range(i+1,len(fr)):
+                if fr[j][2] in S: S.add(j)
+            for j in S: fr[j][1]=fr[j][1]@X
+    nm_=['']
     def put(g,M,flip=False,s=1.):
+        if g['col'] and any(c[3]==0 for c in g['col']): k=np.array([c[3]>0 for c in g['col']])[np.minimum(g['m'],len(g['col'])-1)]; g=dict(g,t=g['t'][k],m=g['m'][k])      # alpha 0 = invisible in the game
+        k=(np.abs(g['v'])<(8 if nm_[0].startswith('wheel') else 400)).all(1)[g['t']].all(1) if len(g['t']) else None                       # stray points far outside
+        if k is not None and not k.all(): g=dict(g,t=g['t'][k],m=g['m'][k])
         if not len(g['t']): return
         p=g['v']*s; nr=g['n']
         if flip: p=p*[-1,-1,1]; nr=None if nr is None else nr*[-1,-1,1]                              # left wheels are the right wheel turned by 180 degrees
@@ -248,21 +259,30 @@ def assemble(F,v,extras='auto'):
         for i,f in enumerate(fr):
             if f[0].lower().startswith(('f_extras','f_class')): choose(i,f[0].lower().startswith('f_class'))
     for f,g in A:
-        nm=fr[f][0].lower(); chain=[nm]; k=f; gone=False
+        nm=fr[f][0].lower(); nm_[0]=nm; chain=[nm]; k=f; gone=False
         while 0<=k<len(fr): gone|=k in hid; k=fr[k][2]
         if gone: continue
         k=fr[f][2]
         while 0<=k<len(fr): chain.append(fr[k][0].lower()); k=fr[k][2]
         if any(c.endswith(('_dam','_vlo','_lod')) or c.startswith('moving_') for c in chain) or any(re.match(r'extra\d',c) and c not in show for c in chain): continue
         w=next((c for c in chain if c in WD),None)
-        if w and v['type'] in('car','mtruck','quad','trailer','plane','heli') and nm.startswith('wheel') and nm not in WD[1:]:
-            R=fr[f][1].copy(); d=2*float(np.abs(g['v'][:,1:]).max()) if len(g['v']) else 1.
+        if w and v['type'] in('car','mtruck','quad','trailer','plane','heli') and (nm.startswith('wheel') or w==WD[0]) and nm not in WD[1:]:
+            R=fr[f][1].copy(); _v=g['v'][np.unique(g['t'])] if len(g['t']) else g['v']; _v=np.abs(_v[(np.abs(_v)<8).all(1)][:,1:]); d=2*float(_v.max()) if _v.size else 0. if len(g['v']) else 1.
+            if d<.16 and len(g['t'])<=40: continue                         # a tiny placeholder, the real wheels are separate parts
             own=[c for c in WD if c in byname and not any(c!=w and c in [fr[f2][0].lower(),fr[fr[f2][2]][0].lower() if 0<=fr[f2][2] else ''] for f2,_ in A)]
             for c in own:
                 M=fr[byname[c]][1].copy(); M[:3,:3]=np.eye(3); s=1.; t=v.get('wheel_front' if c in WD[:2] else 'wheel_rear')
                 if t and d>0 and not .72<t/d<1.38: s=t/d              # keep the modelled size unless it is far from the size in vehicles.ide
                 put(g,M,c in WD[1::2],s)
             continue
+        if v['type']=='train' and nm in('wheel','bogie_front'):                                    # one wheel and one bogie are modelled, the game copies them to the other places
+            D=[(k,f2) for k,f2 in enumerate(fr) if re.match(r'wheel_[lr][fb]\d_dummy$',f2[0].lower())]
+            if nm=='wheel' and D:
+                for k,f2 in D: M=f2[1].copy(); M[:3,:3]=np.eye(3); put(g,M,f2[0].lower()[6]=='l')
+                continue
+            yf,yr=([f2[1][3,1] for k,f2 in D if f2[0].lower()[7]==c] for c in 'fb')
+            if nm=='bogie_front' and yf and yr and not any(fr[f2][0].lower()=='bogie_rear' for f2,_ in A):
+                M=fr[f][1].copy(); M[3,1]=np.mean(yr)-(fr[f][1][3,1]-np.mean(yf)); put(g,M,True)
         put(g,fr[f][1])
     return out
 # ------------------------------------------------------------------ renderer (z-buffer, numpy)
@@ -272,6 +292,7 @@ def mips(im):
     while min(L[-1].shape[:2])>4: a=L[-1]; a=a[:a.shape[0]//2*2,:a.shape[1]//2*2]; L.append((a[0::2,0::2]+a[1::2,0::2]+a[0::2,1::2]+a[1::2,1::2])/4)
     return L
 def sample(L,uv,lod):
+    uv=np.clip(np.nan_to_num(uv,nan=0.,posinf=0.,neginf=0.),-1e5,1e5); lod=np.nan_to_num(lod,nan=0.,posinf=0.,neginf=0.)          # a few models have broken texture coordinates
     out=np.empty((len(uv),4),np.float32); q=np.clip(np.round(lod),0,len(L)-1).astype(int)
     for l in np.unique(q):
         k=q==l; a=L[l]; h,w=a.shape[:2]; x=uv[k,0]*w-.5; y=uv[k,1]*h-.5; x0=np.floor(x); y0=np.floor(y); fx=(x-x0)[:,None]; fy=(y-y0)[:,None]; x0=x0.astype(np.int64); y0=y0.astype(np.int64)

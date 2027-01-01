@@ -32,7 +32,7 @@ const plate = v => { const b = el('button', { className: 'plate', textContent: v
 // ---------- the lot
 function bay(v) {
   const p = el('button', { className: 'pic' + (v.pics ? '' : ' none') }); p.setAttribute('aria-label', 'Open ' + v.name); p.onclick = () => go('v-' + v.id);
-  if (v.pics) p.append(el('img', { src: 'thumb/' + v.id + '.webp', alt: '', loading: 'lazy', width: 360, height: 224 })); else p.textContent = 'No picture yet';
+  if (v.pics) p.append(el('img', { src: 'thumb/' + v.id + '.webp', alt: '', loading: 'lazy', width: 360, height: 224 })); else p.textContent = 'No model in the game files';
   return el('article', { className: 'bay' }, p, el('h2', { className: 'name', textContent: v.name }), el('div', { className: 'foot' }, plate(v), el('small', { textContent: v.model, title: v.model })));
 }
 function more() { const a = state.shown.slice(state.n, state.n + STEP); state.n += a.length; $('lot').append(...a.map(bay)); }
