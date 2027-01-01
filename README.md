@@ -22,6 +22,12 @@ Links you can share: `peds.html#crew`, `#police/swat`, `#gangs/ballas`, `#army/v
 
 Links you can share: `weapons.html#pistols`, `#pistols/revolvers`, `#melee/knives`, `#smgs/vice-city`, and `#w-348` for one weapon (its model ID). `COPY_PREFIX` at the top of `weapons.js` is the text in front of a copied ID.
 
+## Interiors
+
+`interiors.html` shows the interiors. The data is in `data/interiors.js`, one line per interior, and can be changed by hand: `name`, `type` (the section) and `place` (the map). `interior` is the interior ID, `pos` where a player stands, `angle` the way he faces, `doors` the places outside that lead in. Pictures are in `interiors/`: `carls.webp` from the door, `carls-top.webp` from above, and the small ones in `interiors/t/`.
+
+Links you can share: `interiors.html#food`, `#shops/vice-city`, and `#i-carls` for one interior. `COPY_PREFIX` at the top of `interiors.js` is the text in front of a copied ID.
+
 ## Edit the GPS roads
 
 Open `gps.html` on the site (the link is at the top of the front page), and open your `pecore_gps_graph.pegg` in it. The file is not uploaded: the page works on your own computer and saves the changed file there. Keep a backup of the original. The page is a single file and also works by double-clicking it. On the site it uses the same map as the dealerships.

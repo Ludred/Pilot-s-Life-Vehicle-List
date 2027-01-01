@@ -1,0 +1,11 @@
+/* Interiors: every picture is a view through the door, so it fills its bay. */
+.rooms button::before,.rooms .pic::before,.room::before{display:none}
+.row.rooms button{padding:0;overflow:hidden}.row.rooms img{aspect-ratio:16/10;object-fit:cover}.row.rooms button:hover img{transform:scale(1.03)}
+.lot.rooms{grid-template-columns:repeat(auto-fill,minmax(256px,1fr))}.lot.rooms .bay{contain-intrinsic-size:auto 290px;padding-top:0}
+.lot.rooms .pic{aspect-ratio:400/250}.lot.rooms .pic:not(.none) img{object-fit:cover}.lot.rooms .pic.none{display:grid;place-items:center;padding:12px}
+.stage.room{height:min(56dvh,540px);background:#12171a}.room img{width:100%;height:100%;object-fit:contain}.room img.above{padding:12px;box-sizing:border-box;background:light-dark(#d3d8d9,#5d656a)}.room #bnone{color:#fff}
+@media(min-width:621px){.types{flex-wrap:wrap}}
+.foot .plate{min-width:74px}.noid{color:var(--soft);font-weight:500;min-height:44px;display:flex;align-items:center}.model{min-height:44px;border:0;background:none;padding:0 4px;color:var(--soft);white-space:nowrap;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:4px;font-variant-numeric:tabular-nums}.model:hover{color:var(--ink);text-decoration-color:currentColor}
+dd .model{font-weight:600;color:inherit;padding:0;min-height:0}.plates{display:flex;flex-wrap:wrap;gap:8px}
+.doors{list-style:none;margin:10px 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.doors button{width:100%;min-height:44px;text-align:left;border:2px solid var(--line);border-radius:4px;background:none;padding:4px 12px;font-variant-numeric:tabular-nums}.doors button:hover{background:var(--lot)}.doors b{font-weight:600;margin-right:6px}#doors p{margin:4px 0 0}#doors>p:last-child{margin-bottom:18px}
+@media(max-width:620px){.lot.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms .foot{flex-direction:column;align-items:stretch;gap:2px}.stage.room{height:auto;aspect-ratio:16/10}}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilot's Life Interiors</title>
+<meta name="description" content="Every interior on Pilot's Life, with pictures, interior IDs, positions and doors.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="interiors.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Pilot's Life Interiors</h1>
+    <p id="lead">Click a plate to copy the interior ID.</p>
+    <nav class="tools"><a href="index.html">Vehicles</a><a href="peds.html">Peds</a><a href="weapons.html">Weapons</a><a href="gps.html">GPS editor</a></nav>
+  </div>
+</header>
+<div class="row rooms" id="row" aria-label="A few interiors"></div>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="find">
+      <label class="sr" for="q">Search by name, ID or marker</label>
+      <input id="q" type="search" placeholder="Name, interior ID or marker" autocomplete="off" spellcheck="false">
+      <label class="sr" for="origin">Map</label>
+      <select id="origin"></select>
+      <label class="sr" for="sort">Sort by</label>
+      <select id="sort"><option value="list">In groups</option><option value="name">By name</option><option value="id">By interior ID</option><option value="doors">Most doors first</option></select>
+    </div>
+    <nav class="types" id="types" aria-label="Kind of interior"></nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="count" id="count" role="status"></p>
+  <div class="lot rooms" id="lot"></div>
+  <div id="more"></div>
+</main>
+
+<dialog id="box" aria-labelledby="bname">
+  <div class="stage room"><img id="bimg" alt=""><p id="bnone" hidden></p></div>
+  <div class="angles" id="angles"></div>
+  <div class="info">
+    <div class="head"><h2 id="bname"></h2><div class="plates" id="bplate"></div></div>
+    <dl id="facts"></dl>
+    <div id="doors"></div>
+  </div>
+  <div class="acts"><button id="prev">Previous</button><button id="next">Next</button><button id="pos">Copy position</button><button id="pawn">Copy Pawn code</button><button id="link">Copy link</button><button id="shut">Close</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data/interiors.js"></script>
+<script src="interiors.js"></script>
+</body>
+</html>
