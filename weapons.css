@@ -1,0 +1,10 @@
+/* Weapons hang on a pegboard: rows of holes behind every picture. */
+:root{--peg:radial-gradient(circle,light-dark(#aab2b5,#454c50) 0 1.9px,transparent 2.6px) 50% 50%/24px 24px}
+.rack{background:var(--peg)}.rack button{padding-block:22px}.rack button::before,.arms .pic::before,.peg::before{display:none}
+.arms .pic{background:var(--peg);background-color:light-dark(#d3d8d9,#5d656a)}.arms .pic.none{background:none;display:grid;place-items:center;padding:12px}.peg{background:var(--peg);background-color:light-dark(#d3d8d9,#5d656a)}.rack{background-color:light-dark(#d3d8d9,#5d656a)}
+.arms .pic:hover img{transform:scale(1.04)}
+@media(min-width:621px){.types{flex-wrap:wrap}}
+.foot .plate{min-width:74px}.noid{color:var(--soft);font-weight:500;min-height:44px;display:flex;align-items:center}.model{min-height:44px;border:0;background:none;padding:0 4px;color:var(--soft);white-space:nowrap;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:4px;font-variant-numeric:tabular-nums}.model:hover{color:var(--ink);text-decoration-color:currentColor}
+dd .model{font-weight:600;color:inherit;padding:0;min-height:0}.plates{display:flex;flex-wrap:wrap;gap:8px}
+.skill{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.skill th,.skill td{text-align:left;padding:8px 12px 8px 0;border-bottom:2px solid var(--line)}.skill thead th{color:var(--soft);font-weight:400;font-size:15px}.skill tbody{font-weight:600;font-size:18px}.skill tbody th{font-weight:600}#stats p{margin:10px 0 16px}
+@media(max-width:620px){.arms .foot{flex-direction:column;align-items:stretch;gap:2px}.noid,.model{justify-content:center}.arms .foot .noid{justify-content:center}}

@@ -16,6 +16,12 @@ The site updates by itself a minute later. The editor sends nothing anywhere and
 
 Links you can share: `peds.html#crew`, `#police/swat`, `#gangs/ballas`, `#army/vice-city`, and `#p-287` for one ped. `COPY_PREFIX` at the top of `peds.js` is the text in front of a copied ID, for example `'/skin '`.
 
+## Weapons
+
+`weapons.html` shows every weapon and item. The data is in `data/weapons.js`, one line per model, and can be changed by hand: `name`, `type` (the section), `group` and `origin`. `id` is the model ID, `weapon` the weapon ID or IDs. The damage, magazine and range come from `weapon.dat` and `melee.dat`. Pictures are in `weapons/`, the small ones in `weapons/t/`.
+
+Links you can share: `weapons.html#pistols`, `#pistols/revolvers`, `#melee/knives`, `#smgs/vice-city`, and `#w-348` for one weapon (its model ID). `COPY_PREFIX` at the top of `weapons.js` is the text in front of a copied ID.
+
 ## Edit the GPS roads
 
 Open `gps.html` on the site (the link is at the top of the front page), and open your `pecore_gps_graph.pegg` in it. The file is not uploaded: the page works on your own computer and saves the changed file there. Keep a backup of the original. The page is a single file and also works by double-clicking it. On the site it uses the same map as the dealerships.
