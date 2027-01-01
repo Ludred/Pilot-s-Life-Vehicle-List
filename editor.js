@@ -5,6 +5,8 @@ const HEAD = '// Dealerships on the server. Easiest way to change this file: ope
 const KEY = 'dealerships-draft', $ = id => document.getElementById(id), V = window.VEHICLES.list, byId = new Map(V.map(v => [v.id, v]));
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// the server's names (data/names.js); v.also keeps the name from the game files
+for (const [i, n] of Object.entries(window.SERVER_NAMES || {})) { const v = byId.get(+i); if (v && plain(v.name) !== plain(n)) { if (plain(v.name).replace(/ /g, '') !== plain(n).replace(/ /g, '')) v.also = v.name; v.name = n; } }
 const clean = L => L.map(s => ({ name: String(s.name || 'Dealership'), area: s.area || 'San Andreas', x: num(s.x), y: num(s.y), note: s.note || '', vehicles: (s.vehicles || []).map(v => ({ id: +v.id, price: num(v.price), ...(v.note ? { note: v.note } : {}) })) }));
 function num(x) { return x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : +x; }
 const file = L => HEAD + 'window.DEALERSHIPS = [\n' + L.map(s => '  { "name": ' + JSON.stringify(s.name) + ', "area": ' + JSON.stringify(s.area) + ', "x": ' + s.x + ', "y": ' + s.y + ', "note": ' + JSON.stringify(s.note) + ', "vehicles": [' + (s.vehicles.length ? '\n' + s.vehicles.map(v => '    ' + JSON.stringify(v)).join(',\n') + '\n  ' : '') + '] }').join(',\n') + '\n];\n';
@@ -34,7 +36,7 @@ function rows() {
     const v = byId.get(x.id), name = v ? v.name : 'Unknown vehicle', p = el('input', { value: x.price == null ? '' : x.price.toLocaleString('en'), inputMode: 'numeric', placeholder: 'Price' }), n = el('input', { value: x.note || '', placeholder: 'Optional' }), r = el('button', { textContent: 'Remove', onclick: () => { s.vehicles.splice(s.vehicles.indexOf(x), 1); rows(); list(); save(); } });
     p.setAttribute('aria-label', 'Price of ' + name); n.setAttribute('aria-label', 'Note for ' + name); r.setAttribute('aria-label', 'Remove ' + name);
     p.onchange = () => { const k = price(p.value); x.price = k; p.value = k == null ? '' : k.toLocaleString('en'); save(); }; n.onchange = () => { if (n.value.trim()) x.note = n.value.trim(); else delete x.note; save(); };
-    return el('tr', {}, el('td', {}, v && v.pics ? el('img', { src: 'thumb/' + x.id + '.webp', alt: '', loading: 'lazy' }) : ''), el('td', {}, el('b', { textContent: name }), el('small', { textContent: v ? v.model : '' })), el('td', { textContent: x.id }), el('td', {}, p), el('td', {}, n), el('td', {}, r));
+    return el('tr', {}, el('td', {}, v && v.pics ? el('img', { src: 'thumb/' + x.id + '.webp', alt: '', loading: 'lazy' }) : ''), el('td', {}, el('b', { textContent: name }), el('small', { textContent: v ? [v.also, v.model].filter(Boolean).join(', ') : '' })), el('td', { textContent: x.id }), el('td', {}, p), el('td', {}, n), el('td', {}, r));
   }));
 }
 async function draw(move) {
@@ -59,7 +61,7 @@ function price(t) {
   return m[2] ? Math.round(parseFloat(m[1].replace(',', '.')) * (m[2] === 'k' ? 1e3 : 1e6)) : parseInt(m[1].replace(/[.,]\d{1,2}$/, '').replace(/[.,]/g, ''), 10);
 }
 function put(id, p) { const s = S(), x = s.vehicles.find(v => v.id === id); if (x) { if (p != null) x.price = p; return false; } s.vehicles.push({ id, price: p }); return true; }
-for (const v of V) v.find = ' ' + [v.name, v.model, v.id, v.region].map(plain).join(' ') + ' ' + plain(v.name).replace(/ /g, '');
+for (const v of V) v.find = ' ' + [v.name, v.also || '', v.model, v.id, v.region].map(plain).join(' ') + ' ' + plain(v.name).replace(/ /g, '');
 let H = [], h = 0;
 function hits() {
   const q = plain($('find').value), w = q.split(' ').filter(Boolean), rank = v => String(v.id) === q || v.model === q ? 0 : plain(v.name) === q ? 1 : plain(v.name).startsWith(q) ? 2 : 3;
@@ -75,7 +77,7 @@ $('rows').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); $('find')
 const ALSO = { limousine: 409, 'hotring regular': 494, 'hotring racer a': 502, 'hotring racer b': 503, 'bloodring banger a': 504, 'monster a': 556, 'monster b': 557, 'monster truck': 444, 'picador': 600, 'police car lspd': 596, 'police car sfpd': 597, 'police car lvpd': 598, 'police ranger': 599, 'firetruck': 407, 'firetruck ladder': 544, 'trashmaster': 408, 'article trailer': 435, 'article trailer 2': 450, 'article trailer 3': 591, 'petrol trailer': 584, 'bf injection': 424, 'fbi rancher': 490, 'blista compact': 496, 'mr whoopee': 423, 'dft 30': 578, 'hotdog': 588, 'tow truck': 525, 'quad': 471, 'news van': 582, 'cement truck': 524 };
 function one(t) {
   const q = plain(t); if (!q) return null; if (ALSO[q] && byId.has(ALSO[q])) return { v: byId.get(ALSO[q]), n: 1 }; const lead = t.match(/^\D{0,2}(\d{3,5})\b/); if (lead && byId.has(+lead[1])) return { v: byId.get(+lead[1]), n: 1 };
-  let m = V.filter(v => plain(v.name) === q || plain(v.model) === q); if (!m.length) m = V.filter(v => plain(v.name).replace(/ /g, '') === q.replace(/ /g, '')); return m.length ? { v: m[0], n: m.length } : null;
+  let m = V.filter(v => plain(v.name) === q || plain(v.also || '') === q || plain(v.model) === q); if (!m.length) m = V.filter(v => plain(v.name).replace(/ /g, '') === q.replace(/ /g, '')); return m.length ? { v: m[0], n: m.length } : null;
 }
 function line(t) {
   t = t.replace(/[{}()[\];"']/g, ' ').replace(/[\s,]+$/, '').trim(); if (/^\d{3,5}$/.test(t) || !/\d\s*[km]?\s*\$?$/i.test(t)) { const r = one(t); return r && { ...r, p: null }; }

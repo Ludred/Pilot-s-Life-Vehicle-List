@@ -49,6 +49,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pic.none::before{display:none}.pic.none{border:3px dashed color-mix(in srgb,var(--line) 75%,transparent);color:var(--soft);font-size:15px}
 .name{font-size:21px;margin:10px 0 8px;flex:1;overflow-wrap:anywhere}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px}
+.name small{display:block;margin-top:3px;font-size:17px;font-weight:400;color:var(--soft)}
 .foot small{font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plate{flex:none;min-width:78px;height:44px;padding:0 16px;border:2px solid var(--plateink);border-radius:7px;color:var(--plateink);font-size:24px;letter-spacing:.04em;font-variant-numeric:tabular-nums;background:radial-gradient(circle at 7px 50%,#8c979e 2px,transparent 2.6px),radial-gradient(circle at calc(100% - 7px) 50%,#8c979e 2px,transparent 2.6px),var(--plate)}
 .plate:hover{background-color:var(--kerb)}.plate.big{font-size:34px;height:56px;padding-inline:22px}

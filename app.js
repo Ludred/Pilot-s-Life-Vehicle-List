@@ -15,6 +15,8 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const num = (x, u = '') => x == null ? null : x.toLocaleString('en', { maximumFractionDigits: 1 }) + u;
 const ids = s => s.trim().split(/\s+/).flatMap(x => { const [a, b = a] = x.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// the server's names (data/names.js); v.also keeps the name from the game files
+for (const [i, n] of Object.entries(window.SERVER_NAMES || {})) { const v = byId.get(+i); if (v && plain(v.name) !== plain(n)) { if (plain(v.name).replace(/ /g, '') !== plain(n).replace(/ /g, '')) v.also = v.name; v.name = n; } }
 // ---------- dealerships (data/dealerships.js)
 const SHOPS = (window.DEALERSHIPS || []).map(s => ({ ...s, area: s.area || 'San Andreas' })), AREAS = [...new Set(SHOPS.map(s => s.area))];
 for (const [i, s] of SHOPS.entries()) { const k = plain(s.area + ' ' + s.name).replace(/ /g, '-'); let n = 1; s.key = k; while (SHOPS.slice(0, i).some(x => x.key === s.key)) s.key = k + '-' + ++n; }
@@ -30,7 +32,7 @@ for (const v of V) { v.groups = []; v.place = JOIN[v.region] || v.region; }
 for (const g of G) if (g.ids) for (const i of ids(g.ids)) { const v = byId.get(i); if (v) v.groups.push(g); else console.warn('groups.js: no vehicle', i, 'in', g.label); }
 for (const g of G) if (g.key === 'hovercraft') for (const v of V) if (v.groups.includes(g)) { v.kind = 'Hovercraft'; v.type = 'boat'; v.angles = true; }
 for (const g of G) if (g.rest) { const t = TYPES.find(x => x[0] === g.rest)[2]; for (const v of V) if (!v.groups.length && t.includes(v.type)) v.groups.push(g); }
-for (const v of V) v.find = ' ' + [v.name, v.model, v.id, v.region, ...v.groups.filter(g => !g.rest).map(g => g.label)].map(plain).join(' ') + ' ' + plain(v.name).replace(/ /g, '');
+for (const v of V) v.find = ' ' + [v.name, v.also || '', v.model, v.id, v.region, ...v.groups.filter(g => !g.rest).map(g => g.label)].map(plain).join(' ') + ' ' + plain(v.name).replace(/ /g, '');
 const state = { type: 'all', group: null, place: '', shop: null, shown: [], n: 0, open: null };
 const STEP = 72, allDrawn = V.every(v => v.pics);
 
@@ -52,10 +54,10 @@ const tag = v => { const o = offer(v), t = o && [money(o.price), state.shop && o
 function bay(v) {
   const p = el('button', { className: 'pic' + (v.pics ? '' : ' none') }); p.setAttribute('aria-label', 'Open ' + v.name); p.onclick = () => go('v-' + v.id);
   if (v.pics) p.append(el('img', { src: 'thumb/' + v.id + '.webp', alt: '', loading: 'lazy', width: 360, height: 224 })); else p.textContent = 'No model in the game files';
-  return el('article', { className: 'bay' }, p, el('h2', { className: 'name', textContent: v.name }), ...tag(v), el('div', { className: 'foot' }, plate(v), el('small', { textContent: v.model, title: v.model })));
+  return el('article', { className: 'bay' }, p, el('h2', { className: 'name' }, v.name, ...(v.also ? [' ', el('small', { textContent: v.also })] : [])), ...tag(v), el('div', { className: 'foot' }, plate(v), el('small', { textContent: v.model, title: v.model })));
 }
 function more() { const a = state.shown.slice(state.n, state.n + STEP); state.n += a.length; $('lot').append(...a.map(bay)); }
-function score(v, q) { const n = plain(v.name); return String(v.id) === q || v.model === q ? 0 : n === q ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : 4; }
+function score(v, q) { const n = plain(v.name); return String(v.id) === q || v.model === q ? 0 : n === q || plain(v.also || '') === q ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : 4; }
 const inType = (v, k) => { if (k === 'dealerships') return v.sold.length > 0; const t = TYPES.find(x => x[0] === k)[2]; return !t || t.includes(v.type); };
 function chips(box, L, on, pick) { const x = box.scrollLeft; box.hidden = !L.length; box.replaceChildren(...L.map(([k, label, n]) => { const b = el('button', {}, label, el('span', { textContent: n.toLocaleString('en') })); b.dataset.k = k; b.setAttribute('aria-pressed', k === on); b.onclick = () => pick(k === on ? null : k); return b; })); box.scrollLeft = x;
   const b = box.querySelector('[aria-pressed=true]'); if (b) { const l = b.offsetLeft - box.offsetLeft; if (l < box.scrollLeft || l + b.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = l - 14; } }
@@ -103,7 +105,7 @@ function show(v) {
   const ks = v.pics || []; $('bimg').hidden = !ks.length; $('bnone').hidden = !!ks.length;
   $('angles').replaceChildren(...(ks.length > 1 ? ks : []).map(k => { const b = el('button', { textContent: ANGLE[k] }); b.dataset.k = k; b.onclick = () => picture(v, k); return b; }));
   if (ks.length) picture(v, ks[0]); else $('bimg').removeAttribute('src');
-  const F = [['Model name', v.model], ['Type', v.kind || KIND[v.type] || v.type], ['Listed under', v.groups.map(g => g.label).join(', ') || null], ['Region', v.region], ['Weight', num(v.mass && Math.round(v.mass), ' kg')], ['Handling speed', num(v.speed, ' km/h')], ['Gears', num(v.gears)], ['Drive', { front: 'Front wheels', rear: 'Rear wheels', all: 'All wheels' }[v.drive]], ['Engine', v.engine && v.engine[0].toUpperCase() + v.engine.slice(1)]];
+  const F = [['Name in the game', v.also], ['Model name', v.model], ['Type', v.kind || KIND[v.type] || v.type], ['Listed under', v.groups.map(g => g.label).join(', ') || null], ['Region', v.region], ['Weight', num(v.mass && Math.round(v.mass), ' kg')], ['Handling speed', num(v.speed, ' km/h')], ['Gears', num(v.gears)], ['Drive', { front: 'Front wheels', rear: 'Rear wheels', all: 'All wheels' }[v.drive]], ['Engine', v.engine && v.engine[0].toUpperCase() + v.engine.slice(1)]];
   const wheels = ['car', 'mtruck', 'quad', 'bike'].includes(v.type);
   $('facts').replaceChildren(...F.filter(([k, x]) => x != null && (wheels || !['Drive', 'Gears'].includes(k)) && !(v.type === 'bmx' && k === 'Engine')).map(([k, x]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: x }))));
   $('sold').hidden = !v.sold.length;
