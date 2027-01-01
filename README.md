@@ -30,6 +30,7 @@ It reads the game's `radar.img` (radar00.txd and so on) and rewrites `map/` and 
 
 ## Things you may want to change
 
+- `data/pilotslife.js`: how Pilot's Life sorts the custom vehicles, for shops and for missions. Same format as the groups.
 - `data/names.js`: the server's names where they differ from the game files (409 is Limousine on the server, Stretch in the game). The site shows both and search finds both.
 - `data/groups.js`: the groups (Police, Taxis, Sports cars, ...), a name and a list of vehicle IDs each. A new car that is in no group shows up under Everyday cars.
 - `COPY_PREFIX` at the top of `app.js`: text in front of a copied ID. `''` copies `411`, `'/v '` copies `/v 411`.

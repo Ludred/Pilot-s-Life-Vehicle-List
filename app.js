@@ -3,7 +3,7 @@
 const COPY_PREFIX = '';
 const ROW = [30633, 30642, 30653, 411, 30647];          // vehicles in the first row
 const TYPES = [                                          // link name, label, types from vehicles.ide
-  ['all', 'All', null], ['dealerships', 'Dealerships', null], ['aircraft', 'Aircraft', ['plane', 'heli']], ['cars', 'Cars and trucks', ['car', 'mtruck']],
+  ['all', 'All', null], ['dealerships', 'Dealerships', null], ['pilots-life', 'Pilot\'s Life', null], ['aircraft', 'Aircraft', ['plane', 'heli']], ['cars', 'Cars and trucks', ['car', 'mtruck']],
   ['planes', 'Planes', ['plane']], ['helicopters', 'Helicopters', ['heli']], ['bikes', 'Bikes', ['bike', 'bmx', 'quad']],
   ['boats', 'Boats', ['boat']], ['trains', 'Trains', ['train']], ['trailers', 'Trailers', ['trailer']]];
 const JOIN = { 'Vice City Stories': 'Vice City', 'Liberty City Stories': 'Liberty City' };      // regions shown together
@@ -32,7 +32,12 @@ for (const v of V) { v.groups = []; v.place = JOIN[v.region] || v.region; }
 for (const g of G) if (g.ids) for (const i of ids(g.ids)) { const v = byId.get(i); if (v) v.groups.push(g); else console.warn('groups.js: no vehicle', i, 'in', g.label); }
 for (const g of G) if (g.key === 'hovercraft') for (const v of V) if (v.groups.includes(g)) { v.kind = 'Hovercraft'; v.type = 'boat'; v.angles = true; }
 for (const g of G) if (g.rest) { const t = TYPES.find(x => x[0] === g.rest)[2]; for (const v of V) if (!v.groups.length && t.includes(v.type)) v.groups.push(g); }
-for (const v of V) v.find = ' ' + [v.name, v.also || '', v.model, v.id, v.region, ...v.groups.filter(g => !g.rest).map(g => g.label)].map(plain).join(' ') + ' ' + plain(v.name).replace(/ /g, '');
+// ---------- Pilot's Life sections (data/pilotslife.js)
+const PL = (window.PILOTS_LIFE || []).map(g => ({ ...g, key: 'pl-' + slug((g.part === 'Missions' ? 'missions ' : '') + g.label) })), EVERY = [...G, ...PL];
+for (const v of V) v.pl = [];
+for (const g of PL) for (const i of ids(g.ids)) { const v = byId.get(i); if (v) v.pl.push(g); else console.warn('pilotslife.js: no vehicle', i, 'in', g.label); }
+const inGroup = (v, k) => v.groups.some(g => g.key === k) || v.pl.some(g => g.key === k);
+for (const v of V) v.find = ' ' + [v.name, v.also || '', v.model, v.id, v.region, ...v.groups.filter(g => !g.rest).map(g => g.label), ...v.pl.filter(g => g.part === 'Missions').map(g => g.label + ' missions')].map(plain).join(' ') + ' ' + plain(v.name).replace(/ /g, '');
 const state = { type: 'all', group: null, place: '', shop: null, shown: [], n: 0, open: null };
 const STEP = 72, allDrawn = V.every(v => v.pics);
 
@@ -58,8 +63,8 @@ function bay(v) {
 }
 function more() { const a = state.shown.slice(state.n, state.n + STEP); state.n += a.length; $('lot').append(...a.map(bay)); }
 function score(v, q) { const n = plain(v.name); return String(v.id) === q || v.model === q ? 0 : n === q || plain(v.also || '') === q ? 1 : n.startsWith(q) ? 2 : n.includes(' ' + q) ? 3 : 4; }
-const inType = (v, k) => { if (k === 'dealerships') return v.sold.length > 0; const t = TYPES.find(x => x[0] === k)[2]; return !t || t.includes(v.type); };
-function chips(box, L, on, pick) { const x = box.scrollLeft; box.hidden = !L.length; box.replaceChildren(...L.map(([k, label, n]) => { const b = el('button', {}, label, el('span', { textContent: n.toLocaleString('en') })); b.dataset.k = k; b.setAttribute('aria-pressed', k === on); b.onclick = () => pick(k === on ? null : k); return b; })); box.scrollLeft = x;
+const inType = (v, k) => { if (k === 'dealerships') return v.sold.length > 0; if (k === 'pilots-life') return v.pl.length > 0; const t = TYPES.find(x => x[0] === k)[2]; return !t || t.includes(v.type); };
+function chips(box, L, on, pick, title) { const x = box.scrollLeft; box.hidden = !L.length; box.replaceChildren(...(title && L.length ? [el('b', { textContent: title })] : []), ...L.map(([k, label, n]) => { const b = el('button', {}, label, el('span', { textContent: n.toLocaleString('en') })); b.dataset.k = k; b.setAttribute('aria-pressed', k === on); b.onclick = () => pick(k === on ? null : k); return b; })); box.scrollLeft = x;
   const b = box.querySelector('[aria-pressed=true]'); if (b) { const l = b.offsetLeft - box.offsetLeft; if (l < box.scrollLeft || l + b.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = l - 14; } }
 function draw() {
   const q = plain($('q').value), words = q.split(' ').filter(Boolean), s = $('sort').value, { type, group, place } = state, deal = type === 'dealerships', shop = deal && SHOPS.find(x => x.key === state.shop) || null;
@@ -68,21 +73,24 @@ function draw() {
   for (const b of $('types').children) if (b.dataset.t === 'dealerships') { b.lastChild.textContent = SHOPS.length; b.setAttribute('aria-pressed', deal); } else { b.lastChild.textContent = here.filter(v => inType(v, b.dataset.t)).length.toLocaleString('en'); b.setAttribute('aria-pressed', b.dataset.t === type); }
   // groups of this section, then the places that have any of it
   const some = V.filter(v => inType(v, type)), C = new Map(G.map(g => [g, 0])); for (const v of sect) for (const g of v.groups) C.set(g, C.get(g) + 1);
+  const ours = type === 'pilots-life', plRow = part => PL.filter(g => g.part === part).map(g => [g.key, g.label, sect.filter(v => v.pl.includes(g)).length]).filter(([k, , n]) => n || k === group);
+  chips($('missions'), ours ? plRow('Missions') : [], group, k => to({ group: k }), 'Missions');
   const mine = G.filter(g => type === 'all' ? g.shared || g.key === group : some.some(v => v.groups.includes(g)));
   if (deal) chips($('groups'), lots.map(x => [x.key, SHOPS.filter(y => y.name === x.name).length > 1 && !place ? full(x) : x.name, sect.filter(v => v.sold.some(o => o.shop === x)).length]), state.shop, k => to({ shop: k }));
+  else if (ours) chips($('groups'), plRow('Vehicles'), group, k => to({ group: k }), 'Vehicles');
   else chips($('groups'), mine.length > 1 || type === 'all' ? mine.filter(g => C.get(g) || g.key === group).map(g => [g.key, g.label, C.get(g)]) : [], group, k => to({ group: k }));
-  const wide = found.filter(v => inType(v, type) && (!group || v.groups.some(g => g.key === group))), P = new Map(); for (const v of wide) P.set(v.place, (P.get(v.place) || 0) + 1);
+  const wide = found.filter(v => inType(v, type) && (!group || inGroup(v, group))), P = new Map(); for (const v of wide) P.set(v.place, (P.get(v.place) || 0) + 1);
   const spots = [...new Set([...PLACES, place])].filter(x => x && (P.get(x) || x === place)).map(x => [x, x, P.get(x) || 0]);
   if (deal) chips($('places'), AREAS.length > 1 ? AREAS.map(x => [x, x, SHOPS.filter(y => y.area === x).length]) : [], place, k => to({ place: k || '', shop: null }));
   else chips($('places'), spots, place, k => to({ place: k || '' }));
-  if (deal) $('groups').before($('places')); else $('groups').after($('places'));
+  if (deal) $('groups').before($('places')); else $('missions').after($('places'));
   regions(deal);
   $('region').value = place;
-  const L = sect.filter(v => (!deal || v.sold.some(at)) && (!group || v.groups.some(g => g.key === group))), by = { id: (a, b) => a.id - b.id, name: (a, b) => a.name.localeCompare(b.name) || a.id - b.id, mass: (a, b) => b.mass - a.mass, speed: (a, b) => b.speed - a.speed, price: (a, b) => (offer(a)?.price ?? Infinity) - (offer(b)?.price ?? Infinity) || a.id - b.id }[s];
+  const L = sect.filter(v => (!deal || v.sold.some(at)) && (!group || inGroup(v, group))), by = { id: (a, b) => a.id - b.id, name: (a, b) => a.name.localeCompare(b.name) || a.id - b.id, mass: (a, b) => b.mass - a.mass, speed: (a, b) => b.speed - a.speed, price: (a, b) => (offer(a)?.price ?? Infinity) - (offer(b)?.price ?? Infinity) || a.id - b.id }[s];
   L.sort((a, b) => (q && s === 'id' ? score(a, q) - score(b, q) : 0) || (allDrawn ? 0 : !!b.pics - !!a.pics) || by(a, b));
   const start = document.querySelector('main').offsetTop - $('bar').offsetHeight, deep = scrollY > start;
   state.shown = L; state.n = 0; $('lot').replaceChildren();
-  const g = G.find(x => x.key === group), what = (deal ? [shop ? full(shop) : place] : [g && g.label, place]).filter(Boolean).join(', ');
+  const g = EVERY.find(x => x.key === group), what = (deal ? [shop ? full(shop) : place] : [g && (g.part === 'Missions' ? g.label + ' missions' : g.label), place]).filter(Boolean).join(', ');
   $('count').textContent = (what ? what + ': ' : '') + (L.length === 1 ? '1 vehicle' : L.length.toLocaleString('en') + ' vehicles');
   lotMap(deal, shop, lots);
   if (L.length) more(); else if (deal && !q) $('lot').append(el('div', { className: 'empty' }, el('div', { textContent: shop ? 'No vehicles added to this dealership yet.' : 'No vehicles added to the dealerships yet.' }))); else { const b = el('button', { textContent: 'Clear search and filters' }); b.onclick = () => { $('q').value = ''; to({ type: 'all', group: null, place: '', shop: null }); draw(); }; $('lot').append(el('div', { className: 'empty' }, el('div', { textContent: 'Nothing in the lot matches that. Try part of the name, or an ID such as 411.' }), b)); }
@@ -105,7 +113,7 @@ function show(v) {
   const ks = v.pics || []; $('bimg').hidden = !ks.length; $('bnone').hidden = !!ks.length;
   $('angles').replaceChildren(...(ks.length > 1 ? ks : []).map(k => { const b = el('button', { textContent: ANGLE[k] }); b.dataset.k = k; b.onclick = () => picture(v, k); return b; }));
   if (ks.length) picture(v, ks[0]); else $('bimg').removeAttribute('src');
-  const F = [['Name in the game', v.also], ['Model name', v.model], ['Type', v.kind || KIND[v.type] || v.type], ['Listed under', v.groups.map(g => g.label).join(', ') || null], ['Region', v.region], ['Weight', num(v.mass && Math.round(v.mass), ' kg')], ['Handling speed', num(v.speed, ' km/h')], ['Gears', num(v.gears)], ['Drive', { front: 'Front wheels', rear: 'Rear wheels', all: 'All wheels' }[v.drive]], ['Engine', v.engine && v.engine[0].toUpperCase() + v.engine.slice(1)]];
+  const F = [['Name in the game', v.also], ['Model name', v.model], ['Type', v.kind || KIND[v.type] || v.type], ['Listed under', v.groups.map(g => g.label).join(', ') || null], ['Pilot\'s Life', v.pl.map(g => g.label + (g.part === 'Missions' ? ' missions' : '')).join(', ') || null], ['Region', v.region], ['Weight', num(v.mass && Math.round(v.mass), ' kg')], ['Handling speed', num(v.speed, ' km/h')], ['Gears', num(v.gears)], ['Drive', { front: 'Front wheels', rear: 'Rear wheels', all: 'All wheels' }[v.drive]], ['Engine', v.engine && v.engine[0].toUpperCase() + v.engine.slice(1)]];
   const wheels = ['car', 'mtruck', 'quad', 'bike'].includes(v.type);
   $('facts').replaceChildren(...F.filter(([k, x]) => x != null && (wheels || !['Drive', 'Gears'].includes(k)) && !(v.type === 'bmx' && k === 'Engine')).map(([k, x]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: x }))));
   $('sold').hidden = !v.sold.length;
@@ -133,8 +141,8 @@ function route() {
   if (h === 'credits') { if (!state.shown.length) draw(); return; }
   const n = { type: 'all', group: null, place: '', shop: null };
   for (const p of h.split('/')) {
-    const t = TYPES.find(x => x[0] === p), d = n.type === 'dealerships', s = d && SHOPS.find(x => x.key === p), a = d && AREAS.find(x => slug(x) === p), g = G.find(x => x.key === p), v = V.find(x => slug(x.place) === p);
-    if (t) n.type = p; else if (s) { n.shop = p; n.place = AREAS.length > 1 && state.type === 'dealerships' && state.place === s.area ? s.area : ''; } else if (d) n.place = a || ''; else if (g) n.group = p; else if (v) n.place = v.place;
+    const t = TYPES.find(x => x[0] === p), d = n.type === 'dealerships', s = d && SHOPS.find(x => x.key === p), a = d && AREAS.find(x => slug(x) === p), g = EVERY.find(x => x.key === p), v = V.find(x => slug(x.place) === p);
+    if (t) n.type = p; else if (s) { n.shop = p; n.place = AREAS.length > 1 && state.type === 'dealerships' && state.place === s.area ? s.area : ''; } else if (d) n.place = a || ''; else if (g) { n.group = p; if (g.part) n.type = 'pilots-life'; } else if (v) n.place = v.place;
   }
   if (n.type !== state.type || n.group !== state.group || n.place !== state.place || n.shop !== state.shop || !state.shown.length) { Object.assign(state, n); draw(); }
 }

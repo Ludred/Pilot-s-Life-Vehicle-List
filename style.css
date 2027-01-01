@@ -26,12 +26,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .bar .wrap{padding-block:12px;display:grid;gap:10px}
 .find{display:grid;grid-template-columns:minmax(0,1fr) 220px 180px;gap:10px}
 .find input,.find select{height:46px;border:2px solid var(--soft);border-radius:4px;background:light-dark(#fff,#14181a);padding-inline:12px;width:100%}
-.types{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.types button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:transparent;font-weight:600}
+.types{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.types button{flex:none;min-height:44px;padding:0 11px;border:0;border-radius:4px;background:transparent;font-weight:600}
 .types button span{font-weight:400;color:var(--soft);margin-left:5px}
 .types button:hover{background:var(--lot)}
 .types button[aria-pressed=true]{background:var(--kerb);color:#12171a}.types button[aria-pressed=true] span{color:#12171a}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chips[hidden]{display:none}.chips+.chips{margin-top:12px}
+.chips>b{flex:none;align-self:center;min-width:72px;font-weight:600}
 .chips button{flex:none;min-height:40px;padding:0 13px;border:2px solid var(--line);border-radius:4px;background:transparent;font-weight:600}
 .chips button span{font-weight:400;color:var(--soft);margin-left:6px;font-variant-numeric:tabular-nums}
 .chips button:hover{background:var(--lot2)}.chips button[aria-pressed=true]{background:var(--kerb);border-color:var(--kerb);color:#12171a}.chips button[aria-pressed=true] span{color:#12171a}
