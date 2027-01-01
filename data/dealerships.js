@@ -311,5 +311,125 @@ window.DEALERSHIPS = [
     {"id":20280,"price":30500},
     {"id":20184,"price":16900}
   ] },
-  { "name": "Rare Vehicles", "area": "Liberty City", "x": 13119.3, "y": 8262.6, "note": "", "vehicles": [] }
+  { "name": "Rare Vehicles", "area": "Liberty City", "x": 13119.3, "y": 8262.6, "note": "", "vehicles": [
+    {"id":20212,"price":20000},
+    {"id":20229,"price":175000},
+    {"id":20213,"price":27000}
+  ] },
+  { "name": "Truck and Trailer", "area": "Vice City", "x": 14355.1, "y": -8950.5, "note": "Two markers in the same building: Truck Dealership and Trailer Store", "vehicles": [
+    {"id":20471,"price":9000},
+    {"id":20487,"price":75000},
+    {"id":20499,"price":90000},
+    {"id":20572,"price":30000},
+    {"id":30021,"price":25000},
+    {"id":30022,"price":30000},
+    {"id":30023,"price":27000},
+    {"id":30035,"price":20000}
+  ] },
+  { "name": "Boat Shop", "area": "Vice City", "x": 14489.7, "y": -8992.2, "note": "", "vehicles": [
+    {"id":20463,"price":2500},
+    {"id":20484,"price":130000},
+    {"id":20490,"price":90000},
+    {"id":20510,"price":35000},
+    {"id":20516,"price":140000},
+    {"id":20518,"price":95000},
+    {"id":20525,"price":130000},
+    {"id":20535,"price":110000},
+    {"id":20536,"price":90000},
+    {"id":20545,"price":83000},
+    {"id":20577,"price":3000},
+    {"id":20582,"price":15000},
+    {"id":20585,"price":2000}
+  ] },
+  { "name": "Aircraft Store", "area": "Vice City", "x": 13835.3, "y": -8438.1, "note": "", "vehicles": [
+    {"id":20427,"price":2300000},
+    {"id":20431,"price":2300000},
+    {"id":20432,"price":3000000},
+    {"id":20433,"price":25000000},
+    {"id":20434,"price":25000000},
+    {"id":20435,"price":25000000},
+    {"id":30024,"price":25000000},
+    {"id":20442,"price":10000},
+    {"id":20481,"price":7000000},
+    {"id":20491,"price":400000},
+    {"id":20526,"price":50000},
+    {"id":20530,"price":1500000},
+    {"id":20531,"price":25000},
+    {"id":20534,"price":70000},
+    {"id":20546,"price":450000},
+    {"id":20566,"price":22000000},
+    {"id":20578,"price":4500}
+  ] },
+  { "name": "Saloons Shop", "area": "Vice City", "x": 14068.7, "y": -8340.7, "note": "Sunshine Autos", "vehicles": [
+    {"id":20428,"price":16000},
+    {"id":20466,"price":7200},
+    {"id":20475,"price":2800},
+    {"id":20476,"price":900},
+    {"id":20488,"price":21500}
+  ] },
+  { "name": "Civil Cars", "area": "Vice City", "x": 14068.7, "y": -8340.7, "note": "Sunshine Autos", "vehicles": [
+    {"id":20443,"price":8000},
+    {"id":20461,"price":8800}
+  ] },
+  { "name": "Sports Cars", "area": "Vice City", "x": 14068.7, "y": -8340.7, "note": "Sunshine Autos", "vehicles": [
+    {"id":20438,"price":48700},
+    {"id":20453,"price":183800},
+    {"id":20454,"price":7300},
+    {"id":20457,"price":37500},
+    {"id":20460,"price":127000},
+    {"id":20462,"price":16700},
+    {"id":20478,"price":85000},
+    {"id":20479,"price":85000},
+    {"id":20480,"price":85000},
+    {"id":20483,"price":93500},
+    {"id":20548,"price":183800}
+  ] },
+  { "name": "Service Vehicles", "area": "Vice City", "x": 14217.9, "y": -8163.7, "note": "", "vehicles": [
+    {"id":20429,"price":45500},
+    {"id":20458,"price":13000},
+    {"id":20468,"price":25000},
+    {"id":20469,"price":16000},
+    {"id":20470,"price":160000},
+    {"id":20506,"price":13000},
+    {"id":20507,"price":16500},
+    {"id":20559,"price":45500},
+    {"id":20561,"price":120000},
+    {"id":20562,"price":140000},
+    {"id":20563,"price":45500},
+    {"id":20564,"price":35000},
+    {"id":20574,"price":90000}
+  ] },
+  { "name": "Rare Vehicles", "area": "Vice City", "x": 14170, "y": -8172.2, "note": "", "vehicles": [
+    {"id":20495,"price":15000},
+    {"id":20572,"price":49900},
+    {"id":20575,"price":20000}
+  ] },
+  { "name": "Off Road Vehicles", "area": "Vice City", "x": 13998.9, "y": -7180.8, "note": "Phil's Place", "vehicles": [
+    {"id":20441,"price":2500},
+    {"id":20444,"price":950},
+    {"id":20445,"price":850},
+    {"id":20452,"price":3100},
+    {"id":20486,"price":26200},
+    {"id":20492,"price":9900},
+    {"id":20500,"price":48800},
+    {"id":20511,"price":16500},
+    {"id":20524,"price":123000}
+  ] },
+  { "name": "Bike shop", "area": "Vice City", "x": 14488.1, "y": -6809.2, "note": "Howlin' Petes' Biker Emporium", "vehicles": [
+    {"id":20430,"price":7500},
+    {"id":20459,"price":9000},
+    {"id":20467,"price":1500},
+    {"id":20472,"price":6000},
+    {"id":20494,"price":800},
+    {"id":20501,"price":4000},
+    {"id":20504,"price":2000},
+    {"id":20523,"price":2000},
+    {"id":20540,"price":7000},
+    {"id":20553,"price":9500},
+    {"id":20567,"price":7000},
+    {"id":20576,"price":5500}
+  ] },
+  { "name": "LowRiders", "area": "Vice City", "x": 15376.7, "y": -6583.7, "note": "", "vehicles": [
+    {"id":20550,"price":3200}
+  ] }
 ];

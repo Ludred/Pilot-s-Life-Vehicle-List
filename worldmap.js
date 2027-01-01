@@ -10,21 +10,22 @@ window.WorldMap = (() => {
   async function make(box, { pick, click } = {}) {
     await load(); const L = window.L, k = M.grid * 256 / (2 * M.half) / 2 ** M.top, have = M.levels.map(([g, l]) => [g, new Set(l)]);
     const crs = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(k, k * M.half, -k, k * M.half) }), all = L.latLngBounds([-M.half, -M.half], [M.half, M.half]);
-    const map = L.map(box, { crs, minZoom: 1, maxZoom: M.top + 2, zoomSnap: .5, maxBounds: all.pad(.05), scrollWheelZoom: false, attributionControl: false });
+    const map = L.map(box, { crs, minZoom: 1, maxZoom: M.top + 2, zoomSnap: .5, maxBounds: all.pad(.05), scrollWheelZoom: false, wheelPxPerZoomLevel: 90, attributionControl: false });
     const Tiles = L.GridLayer.extend({ createTile(c, done) {
       const [g, s] = have[c.z] || [0, new Set()]; if (c.x < 0 || c.y < 0 || c.x >= g || c.y >= g || !s.has(c.y * g + c.x)) { setTimeout(done); return document.createElement('div'); }
       const i = document.createElement('img'); i.alt = ''; i.onload = () => done(null, i); i.onerror = () => done(1, i); i.src = 'map/' + c.z + '-' + c.x + '-' + c.y + '.webp'; return i; } });
     new Tiles({ maxNativeZoom: M.top, maxZoom: M.top + 2, bounds: all, keepBuffer: 3 }).addTo(map);
     box.style.background = M.sea; map.fitBounds([[-6500, -9500], [6500, 4500]]);
-    map.on('click', e => { map.scrollWheelZoom.enable(); if (click) click(Math.round(e.latlng.lng), Math.round(e.latlng.lat)); }); map.on('mouseout', () => map.scrollWheelZoom.disable());
-    if (click) { map.scrollWheelZoom.enable(); map.off('mouseout'); }
+    if (click) map.on('click', e => click(Math.round(e.latlng.lng), Math.round(e.latlng.lat)));
+    // the wheel zooms once the mouse moves over the map, so scrolling the page past the map does not get stuck in it
+    if (click) map.scrollWheelZoom.enable(); else { box.addEventListener('mousemove', e => { if (e.movementX || e.movementY) map.scrollWheelZoom.enable(); }); box.addEventListener('mouseleave', () => map.scrollWheelZoom.disable()); }
     const pins = L.layerGroup().addTo(map);
     return { map,
       draw(shops, on) {
         pins.clearLayers();
         for (const [i, s] of shops.filter(placed).entries()) {
-          const under = shops.filter(placed).slice(0, i).some(o => Math.hypot(o.x - s.x, o.y - s.y) < 60);      // same building: label below the point
-          const t = document.createElement('span'); t.textContent = s.name;
+          const n = shops.filter(placed).slice(0, i).filter(o => Math.hypot(o.x - s.x, o.y - s.y) < 60).length, under = n % 2 === 1;      // same building: labels above, below, above the first one, ...
+          const t = document.createElement('span'); t.textContent = s.name; if (n > 1) t.style.translate = '-50% ' + (under ? 1 : -1) * (n >> 1) * 29 + 'px';
           L.marker(at(s), { icon: L.divIcon({ className: 'pin' + (s === on ? ' on' : '') + (under ? ' under' : ''), html: t, iconSize: null }), title: s.name + (s.area ? ', ' + s.area : ''), alt: s.name, keyboard: true, zIndexOffset: s === on ? 1000 : 0 }).on('click', () => pick && pick(s)).addTo(pins);
         }
       },
