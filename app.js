@@ -16,11 +16,14 @@ const num = (x, u = '') => x == null ? null : x.toLocaleString('en', { maximumFr
 const ids = s => s.trim().split(/\s+/).flatMap(x => { const [a, b = a] = x.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 // ---------- dealerships (data/dealerships.js)
-const SHOPS = (window.DEALERSHIPS || []).map(s => ({ ...s, key: plain(s.name).replace(/ /g, '-') })), money = n => Number.isFinite(n) ? '$' + n.toLocaleString('en') : null;
+const SHOPS = (window.DEALERSHIPS || []).map(s => ({ ...s, area: s.area || 'San Andreas' })), AREAS = [...new Set(SHOPS.map(s => s.area))];
+for (const [i, s] of SHOPS.entries()) { const k = plain(s.area + ' ' + s.name).replace(/ /g, '-'); let n = 1; s.key = k; while (SHOPS.slice(0, i).some(x => x.key === s.key)) s.key = k + '-' + ++n; }
+const full = s => s.name + (AREAS.length > 1 ? ', ' + s.area : '');
+const money = n => Number.isFinite(n) ? '$' + n.toLocaleString('en') : null;
 for (const v of V) v.sold = [];
 for (const s of SHOPS) for (const x of s.vehicles || []) { const v = byId.get(x.id); if (v) v.sold.push({ shop: s, price: x.price, note: x.note }); else console.warn('dealerships.js: no vehicle', x.id, 'in', s.name); }
 // what a vehicle costs in the open dealership, or the lowest price anywhere
-const offer = v => state.shop ? v.sold.find(x => x.shop.key === state.shop) : [...v.sold].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))[0];
+const offer = v => state.shop ? v.sold.find(x => x.shop.key === state.shop) : v.sold.filter(x => state.type !== 'dealerships' || !state.place || x.shop.area === state.place).sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))[0];
 // ---------- groups (data/groups.js) and regions
 const G = window.GROUPS.map(g => ({ ...g })), slug = s => plain(s).replace(/ /g, '-');
 for (const v of V) { v.groups = []; v.place = JOIN[v.region] || v.region; }
@@ -58,35 +61,39 @@ function chips(box, L, on, pick) { const x = box.scrollLeft; box.hidden = !L.len
   const b = box.querySelector('[aria-pressed=true]'); if (b) { const l = b.offsetLeft - box.offsetLeft; if (l < box.scrollLeft || l + b.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = l - 14; } }
 function draw() {
   const q = plain($('q').value), words = q.split(' ').filter(Boolean), s = $('sort').value, { type, group, place } = state, deal = type === 'dealerships', shop = deal && SHOPS.find(x => x.key === state.shop) || null;
-  const found = V.filter(v => words.every(w => v.find.includes(w))), here = found.filter(v => !place || v.place === place), sect = here.filter(v => inType(v, type));
+  const found = V.filter(v => words.every(w => v.find.includes(w))), at = o => (!shop || o.shop === shop) && (!place || o.shop.area === place), here = deal ? found : found.filter(v => !place || v.place === place), sect = here.filter(v => inType(v, type));
+  const lots = SHOPS.filter(x => !place || x.area === place);
   for (const b of $('types').children) if (b.dataset.t === 'dealerships') { b.lastChild.textContent = SHOPS.length; b.setAttribute('aria-pressed', deal); } else { b.lastChild.textContent = here.filter(v => inType(v, b.dataset.t)).length.toLocaleString('en'); b.setAttribute('aria-pressed', b.dataset.t === type); }
   // groups of this section, then the places that have any of it
   const some = V.filter(v => inType(v, type)), C = new Map(G.map(g => [g, 0])); for (const v of sect) for (const g of v.groups) C.set(g, C.get(g) + 1);
   const mine = G.filter(g => type === 'all' ? g.shared || g.key === group : some.some(v => v.groups.includes(g)));
-  if (deal) chips($('groups'), SHOPS.map(x => [x.key, x.name, sect.filter(v => v.sold.some(o => o.shop === x)).length]), state.shop, k => to({ shop: k }));
+  if (deal) chips($('groups'), lots.map(x => [x.key, SHOPS.filter(y => y.name === x.name).length > 1 && !place ? full(x) : x.name, sect.filter(v => v.sold.some(o => o.shop === x)).length]), state.shop, k => to({ shop: k }));
   else chips($('groups'), mine.length > 1 || type === 'all' ? mine.filter(g => C.get(g) || g.key === group).map(g => [g.key, g.label, C.get(g)]) : [], group, k => to({ group: k }));
-  const wide = found.filter(v => inType(v, type) && (!shop || v.sold.some(o => o.shop === shop)) && (!group || v.groups.some(g => g.key === group))), P = new Map(); for (const v of wide) P.set(v.place, (P.get(v.place) || 0) + 1);
+  const wide = found.filter(v => inType(v, type) && (!group || v.groups.some(g => g.key === group))), P = new Map(); for (const v of wide) P.set(v.place, (P.get(v.place) || 0) + 1);
   const spots = [...new Set([...PLACES, place])].filter(x => x && (P.get(x) || x === place)).map(x => [x, x, P.get(x) || 0]);
-  chips($('places'), deal && spots.length < 2 && !place ? [] : spots, place, k => to({ place: k || '' }));
+  if (deal) chips($('places'), AREAS.length > 1 ? AREAS.map(x => [x, x, SHOPS.filter(y => y.area === x).length]) : [], place, k => to({ place: k || '', shop: null }));
+  else chips($('places'), spots, place, k => to({ place: k || '' }));
+  if (deal) $('groups').before($('places')); else $('groups').after($('places'));
+  regions(deal);
   $('region').value = place;
-  const L = sect.filter(v => (!shop || v.sold.some(o => o.shop === shop)) && (!group || v.groups.some(g => g.key === group))), by = { id: (a, b) => a.id - b.id, name: (a, b) => a.name.localeCompare(b.name) || a.id - b.id, mass: (a, b) => b.mass - a.mass, speed: (a, b) => b.speed - a.speed, price: (a, b) => (offer(a)?.price ?? Infinity) - (offer(b)?.price ?? Infinity) || a.id - b.id }[s];
+  const L = sect.filter(v => (!deal || v.sold.some(at)) && (!group || v.groups.some(g => g.key === group))), by = { id: (a, b) => a.id - b.id, name: (a, b) => a.name.localeCompare(b.name) || a.id - b.id, mass: (a, b) => b.mass - a.mass, speed: (a, b) => b.speed - a.speed, price: (a, b) => (offer(a)?.price ?? Infinity) - (offer(b)?.price ?? Infinity) || a.id - b.id }[s];
   L.sort((a, b) => (q && s === 'id' ? score(a, q) - score(b, q) : 0) || (allDrawn ? 0 : !!b.pics - !!a.pics) || by(a, b));
   const start = document.querySelector('main').offsetTop - $('bar').offsetHeight, deep = scrollY > start;
   state.shown = L; state.n = 0; $('lot').replaceChildren();
-  const g = G.find(x => x.key === group), what = [shop && shop.name, g && g.label, place].filter(Boolean).join(', ');
+  const g = G.find(x => x.key === group), what = (deal ? [shop ? full(shop) : place] : [g && g.label, place]).filter(Boolean).join(', ');
   $('count').textContent = (what ? what + ': ' : '') + (L.length === 1 ? '1 vehicle' : L.length.toLocaleString('en') + ' vehicles');
-  lotMap(deal, shop);
-  if (L.length) more(); else if (deal && !q && !place) $('lot').append(el('div', { className: 'empty' }, el('div', { textContent: shop ? 'No vehicles added to this dealership yet.' : 'No vehicles added to the dealerships yet.' }))); else { const b = el('button', { textContent: 'Clear search and filters' }); b.onclick = () => { $('q').value = ''; to({ type: 'all', group: null, place: '', shop: null }); draw(); }; $('lot').append(el('div', { className: 'empty' }, el('div', { textContent: 'Nothing in the lot matches that. Try part of the name, or an ID such as 411.' }), b)); }
+  lotMap(deal, shop, lots);
+  if (L.length) more(); else if (deal && !q) $('lot').append(el('div', { className: 'empty' }, el('div', { textContent: shop ? 'No vehicles added to this dealership yet.' : 'No vehicles added to the dealerships yet.' }))); else { const b = el('button', { textContent: 'Clear search and filters' }); b.onclick = () => { $('q').value = ''; to({ type: 'all', group: null, place: '', shop: null }); draw(); }; $('lot').append(el('div', { className: 'empty' }, el('div', { textContent: 'Nothing in the lot matches that. Try part of the name, or an ID such as 411.' }), b)); }
   if (deep) scrollTo({ top: start, behavior: 'instant' });
 }
 
 // ---------- dealership map
 let world;
-async function lotMap(on, shop) {
+async function lotMap(on, shop, lots) {
   $('shops').hidden = !on; $('row').hidden = on; if (!on) return;
-  $('shopinfo').replaceChildren(...(shop ? [el('h2', { textContent: shop.name }), ...(shop.note ? [el('p', { textContent: shop.note })] : []), el('p', { className: 'soft', textContent: WorldMap.placed(shop) ? 'Position ' + Math.round(shop.x) + ', ' + Math.round(shop.y) : 'The position is not added yet.' })] : []));
+  $('shopinfo').replaceChildren(...(shop ? [el('h2', { textContent: full(shop) }), ...(shop.note ? [el('p', { textContent: shop.note })] : []), el('p', { className: 'soft', textContent: WorldMap.placed(shop) ? 'Position ' + Math.round(shop.x) + ', ' + Math.round(shop.y) : 'The position is not added yet.' })] : []));
   if (!window.MAP) { $('map').hidden = true; return; }
-  const w = await (world ||= WorldMap.make($('map'), { pick: s => to({ shop: s.key }) })); w.draw(SHOPS, shop); w.show(SHOPS, shop);
+  const w = await (world ||= WorldMap.make($('map'), { pick: s => to({ shop: s.key }) })); w.draw(SHOPS, shop); w.show(lots, shop);
 }
 
 // ---------- one vehicle
@@ -100,7 +107,7 @@ function show(v) {
   const wheels = ['car', 'mtruck', 'quad', 'bike'].includes(v.type);
   $('facts').replaceChildren(...F.filter(([k, x]) => x != null && (wheels || !['Drive', 'Gears'].includes(k)) && !(v.type === 'bmx' && k === 'Engine')).map(([k, x]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: x }))));
   $('sold').hidden = !v.sold.length;
-  $('soldat').replaceChildren(...v.sold.map(o => { const b = el('button', {}, o.shop.name, el('span', { textContent: [money(o.price), o.note].filter(Boolean).join(', ') })); b.onclick = () => to({ type: 'dealerships', group: null, place: '', shop: o.shop.key }); return b; }));
+  $('soldat').replaceChildren(...v.sold.map(o => { const b = el('button', {}, full(o.shop), el('span', { textContent: [money(o.price), o.note].filter(Boolean).join(', ') })); b.onclick = () => to({ type: 'dealerships', group: null, place: '', shop: o.shop.key }); return b; }));
   $('paint').hidden = !v.colours.length;
   $('colours').replaceChildren(...v.colours.map(c => { const w = el('span', { className: 'sw' }, ...c.map(i => { const e = el('i'); e.style.background = D.palette[i] || 'transparent'; return e; })); return el('li', {}, w, c.join(', ')); }));
   const i = state.shown.indexOf(v); $('prev').disabled = i < 1; $('next').disabled = i < 0 || i >= state.shown.length - 1;
@@ -115,7 +122,7 @@ $('box').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1);
 
 // ---------- links: #aircraft, #police, #cars/police, #cars/police/vice-city, ... and #v-411
 function go(h) { if (location.hash.slice(1) === h) return route(); if (h) location.hash = h; else { history.replaceState(null, '', location.pathname + location.search); route(); } }
-const link = (x = state) => [x.type !== 'all' && x.type, x.type === 'dealerships' && x.shop, x.group, x.place && slug(x.place)].filter(Boolean).join('/');
+const link = (x = state) => (x.type === 'dealerships' ? ['dealerships', x.shop || x.place && slug(x.place)] : [x.type !== 'all' && x.type, x.group, x.place && slug(x.place)]).filter(Boolean).join('/');
 const to = x => go(link({ ...state, ...x }));
 function route() {
   const h = location.hash.slice(1), m = h.match(/^v-(\d+)$/);
@@ -123,18 +130,22 @@ function route() {
   if ($('box').open) $('box').close();
   if (h === 'credits') { if (!state.shown.length) draw(); return; }
   const n = { type: 'all', group: null, place: '', shop: null };
-  for (const p of h.split('/')) { const t = TYPES.find(x => x[0] === p), d = n.type === 'dealerships' && SHOPS.find(x => x.key === p), g = G.find(x => x.key === p), v = V.find(x => slug(x.place) === p); if (t) n.type = p; else if (d) n.shop = p; else if (g) n.group = p; else if (v) n.place = v.place; }
+  for (const p of h.split('/')) {
+    const t = TYPES.find(x => x[0] === p), d = n.type === 'dealerships', s = d && SHOPS.find(x => x.key === p), a = d && AREAS.find(x => slug(x) === p), g = G.find(x => x.key === p), v = V.find(x => slug(x.place) === p);
+    if (t) n.type = p; else if (s) { n.shop = p; n.place = AREAS.length > 1 && state.type === 'dealerships' && state.place === s.area ? s.area : ''; } else if (d) n.place = a || ''; else if (g) n.group = p; else if (v) n.place = v.place;
+  }
   if (n.type !== state.type || n.group !== state.group || n.place !== state.place || n.shop !== state.shop || !state.shown.length) { Object.assign(state, n); draw(); }
 }
 
 // ---------- start
 $('lead').textContent = V.length.toLocaleString('en') + ' vehicles. Click a plate to copy the ID.';
-$('types').append(...TYPES.map(([k, l]) => { const b = el('button', {}, l, el('span')); b.dataset.t = k; b.onclick = () => to({ type: k, group: null, shop: null }); return b; }));
-$('region').append(...[...new Set(V.map(v => v.place))].map(r => el('option', { value: r, textContent: r })));
+$('types').append(...TYPES.map(([k, l]) => { const b = el('button', {}, l, el('span')); b.dataset.t = k; b.onclick = () => to({ type: k, group: null, shop: null, place: (k === 'dealerships') === (state.type === 'dealerships') ? state.place : '' }); return b; }));
+const REGIONS = [...new Set(V.map(v => v.place))];
+function regions(deal) { const b = $('region'), m = deal ? 'areas' : 'regions'; if (b.dataset.m === m) return; b.dataset.m = m; b.replaceChildren(el('option', { value: '', textContent: 'All ' + m }), ...(deal ? AREAS : REGIONS).map(r => el('option', { value: r, textContent: r }))); }
 $('row').append(...ROW.map(i => byId.get(i)).filter(v => v && v.pics).map(v => { const b = el('button', {}, el('img', { src: 'thumb/' + v.id + '-l.webp', alt: '', width: 640, height: 400 })); b.setAttribute('aria-label', 'Open ' + v.name); b.onclick = () => go('v-' + v.id); return b; }));
 $('compiled').textContent = D.compiled ? 'Compiled by ' + D.compiled + '. Vehicle authors named in vehicles.ide:' : 'Vehicle authors named in vehicles.ide:';
 $('authors').append(...D.authors.map(a => el('li', { textContent: a })));
-let wait; $('q').oninput = () => { clearTimeout(wait); wait = setTimeout(draw, 90); }; $('sort').onchange = draw; $('region').onchange = () => to({ place: $('region').value });
+let wait; $('q').oninput = () => { clearTimeout(wait); wait = setTimeout(draw, 90); }; $('sort').onchange = draw; $('region').onchange = () => to({ place: $('region').value, shop: null });
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('box').open) { e.preventDefault(); $('q').focus(); } });
 const seen = new IntersectionObserver(x => { if (x[0].isIntersecting && state.n < state.shown.length) { more(); seen.unobserve($('more')); seen.observe($('more')); } }, { rootMargin: '900px' }); seen.observe($('more'));
 addEventListener('hashchange', route); route();

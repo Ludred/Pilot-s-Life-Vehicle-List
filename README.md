@@ -5,7 +5,7 @@ A static site with every vehicle on the server: pictures, IDs, colours, handling
 ## Change dealerships and prices
 
 1. Open `editor.html` on the site (add `editor.html` to the end of the address).
-2. Pick a dealership, set its position, add vehicles and prices.
+2. Pick a dealership or add one, set its area and position, add vehicles and prices. Two dealerships can have the same name in different areas, such as Sports Cars in San Andreas and in Liberty City.
 3. Press **Copy file**, then **Open the file on GitHub**. Select everything there, paste, and commit.
 
 The site updates by itself a minute later. The editor sends nothing anywhere and keeps your draft in your browser. The data is in `data/dealerships.js`.
@@ -22,7 +22,7 @@ It reads the game's `radar.img` (radar00.txd and so on) and rewrites `map/` and 
 
 ## Links you can share
 
-- `#dealerships`, `#dealerships/sports-cars`
+- `#dealerships`, `#dealerships/liberty-city`, `#dealerships/san-andreas-sports-cars`
 - `#aircraft`, `#cars`, `#planes`, `#helicopters`, `#bikes`, `#boats`, `#trains`, `#trailers`
 - `#police`, `#cars/taxis`, `#cars/police/vice-city`: a group, and a region if you want
 - `#v-411` opens one vehicle

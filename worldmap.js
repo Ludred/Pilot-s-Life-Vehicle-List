@@ -24,7 +24,7 @@ window.WorldMap = (() => {
         pins.clearLayers();
         for (const s of shops.filter(placed)) {
           const t = document.createElement('span'); t.textContent = s.name;
-          L.marker(at(s), { icon: L.divIcon({ className: 'pin' + (s === on ? ' on' : ''), html: t, iconSize: null }), title: s.name, alt: s.name, keyboard: true, zIndexOffset: s === on ? 1000 : 0 }).on('click', () => pick && pick(s)).addTo(pins);
+          L.marker(at(s), { icon: L.divIcon({ className: 'pin' + (s === on ? ' on' : ''), html: t, iconSize: null }), title: s.name + (s.area ? ', ' + s.area : ''), alt: s.name, keyboard: true, zIndexOffset: s === on ? 1000 : 0 }).on('click', () => pick && pick(s)).addTo(pins);
         }
       },
       show(shops, on, zoom = M.top - 1) {

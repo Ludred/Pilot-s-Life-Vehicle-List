@@ -5,9 +5,9 @@ const HEAD = '// Dealerships on the server. Easiest way to change this file: ope
 const KEY = 'dealerships-draft', $ = id => document.getElementById(id), V = window.VEHICLES.list, byId = new Map(V.map(v => [v.id, v]));
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const clean = L => L.map(s => ({ name: String(s.name || 'Dealership'), x: num(s.x), y: num(s.y), note: s.note || '', vehicles: (s.vehicles || []).map(v => ({ id: +v.id, price: num(v.price), ...(v.note ? { note: v.note } : {}) })) }));
+const clean = L => L.map(s => ({ name: String(s.name || 'Dealership'), area: s.area || 'San Andreas', x: num(s.x), y: num(s.y), note: s.note || '', vehicles: (s.vehicles || []).map(v => ({ id: +v.id, price: num(v.price), ...(v.note ? { note: v.note } : {}) })) }));
 function num(x) { return x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : +x; }
-const file = L => HEAD + 'window.DEALERSHIPS = [\n' + L.map(s => '  { "name": ' + JSON.stringify(s.name) + ', "x": ' + s.x + ', "y": ' + s.y + ', "note": ' + JSON.stringify(s.note) + ', "vehicles": [' + (s.vehicles.length ? '\n' + s.vehicles.map(v => '    ' + JSON.stringify(v)).join(',\n') + '\n  ' : '') + '] }').join(',\n') + '\n];\n';
+const file = L => HEAD + 'window.DEALERSHIPS = [\n' + L.map(s => '  { "name": ' + JSON.stringify(s.name) + ', "area": ' + JSON.stringify(s.area) + ', "x": ' + s.x + ', "y": ' + s.y + ', "note": ' + JSON.stringify(s.note) + ', "vehicles": [' + (s.vehicles.length ? '\n' + s.vehicles.map(v => '    ' + JSON.stringify(v)).join(',\n') + '\n  ' : '') + '] }').join(',\n') + '\n];\n';
 const site = clean(window.DEALERSHIPS || []), base = file(site);
 let D = site, cur = 0, world, timer;
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.list && file(clean(d.list)) !== base) { D = clean(d.list); if (d.base !== base) setTimeout(() => toast('The site has changed since this draft. Check it before you copy.')); } } catch { /* no storage here */ }
@@ -20,9 +20,13 @@ function save() {
   try { if (same) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ list: D, base })); } catch { /* no storage here */ }
 }
 function list() {
-  $('list').replaceChildren(...D.map((s, i) => { const b = el('button', { onclick: () => { cur = i; draw(true); } }, s.name || 'No name', el('span', { textContent: s.vehicles.length, title: 'Vehicles' })); b.setAttribute('aria-current', i === cur); return b; }));
-  $('n').textContent = S() ? S().vehicles.length || '' : ''; $('up').disabled = cur < 1; $('down').disabled = cur >= D.length - 1;
+  const areas = [...new Set(D.map(s => s.area))], item = (s, i) => { const b = el('button', { onclick: () => { cur = i; draw(true); } }, s.name || 'No name', el('span', { textContent: s.vehicles.length, title: 'Vehicles' })); b.setAttribute('aria-current', i === cur); return b; };
+  $('list').replaceChildren(...areas.flatMap(a => [el('h2', { textContent: a }), ...D.map((s, i) => [s, i]).filter(([s]) => s.area === a).map(([s, i]) => item(s, i))]));
+  $('areas').replaceChildren(...[...new Set([...areas, 'San Andreas', 'Liberty City', 'Vice City', 'Carcer', 'Bullworth', 'Cottonmouth', 'Windybay (Midway)', 'Peachtree', 'Upstate'])].map(a => el('option', { value: a })));
+  $('n').textContent = S() ? S().vehicles.length || '' : ''; $('up').disabled = near(-1) < 0; $('down').disabled = near(1) < 0;
 }
+// the next one in the same area
+function near(d) { for (let i = cur + d; D[i]; i += d) if (D[i].area === D[cur].area) return i; return -1; }
 const pos = s => WorldMap.placed(s) ? s.x + ', ' + s.y : '';
 function rows() {
   const s = S(); $('none').hidden = s.vehicles.length > 0; document.querySelector('table').hidden = !s.vehicles.length;
@@ -35,17 +39,18 @@ function rows() {
 }
 async function draw(move) {
   $('form').hidden = !D.length; list(); save(); if (!D.length) return;
-  const s = S(); $('name').value = s.name; $('pos').value = pos(s); $('note').value = s.note; rows();
+  const s = S(); $('name').value = s.name; $('area').value = s.area; $('pos').value = pos(s); $('note').value = s.note; rows();
   const w = await (world ||= WorldMap.make($('map'), { pick: q => { cur = D.indexOf(q); draw(); }, click: (x, y) => { S().x = x; S().y = y; $('pos').value = pos(S()); pins(); save(); } })); w.draw(D, s); if (move) w.show(D, WorldMap.placed(s) ? s : null, 5);
 }
 const pins = async () => (await world).draw(D, S());
 $('name').oninput = () => { S().name = $('name').value; list(); pins(); save(); };
+$('area').onchange = () => { S().area = $('area').value.trim() || 'San Andreas'; $('area').value = S().area; list(); save(); };
 $('note').oninput = () => { S().note = $('note').value; save(); };
 $('pos').onchange = async () => { const m = $('pos').value.match(/-?\d+(?:\.\d+)?/g), s = S(); if (!$('pos').value.trim()) s.x = s.y = null; else if (m && m.length > 1) { s.x = +(+m[0]).toFixed(1); s.y = +(+m[1]).toFixed(1); } else toast('Write the position as x, y'); $('pos').value = pos(s); pins(); (await world).show(D, s, 5); save(); };
-const swap = d => { [D[cur], D[cur + d]] = [D[cur + d], D[cur]]; cur += d; list(); save(); };
+const swap = d => { const i = near(d); [D[cur], D[i]] = [D[i], D[cur]]; cur = i; list(); save(); };
 $('up').onclick = () => swap(-1); $('down').onclick = () => swap(1);
-$('add').onclick = () => { D.push({ name: 'New dealership', x: null, y: null, note: '', vehicles: [] }); cur = D.length - 1; draw(true); $('name').focus(); $('name').select(); };
-$('del').onclick = () => { const s = S(); if (s.vehicles.length && !confirm('Remove ' + s.name + ' and its ' + s.vehicles.length + ' vehicles?')) return; D.splice(cur, 1); cur = Math.max(0, cur - 1); draw(true); };
+$('add').onclick = () => { D.push({ name: 'New dealership', area: S() ? S().area : 'San Andreas', x: null, y: null, note: '', vehicles: [] }); cur = D.length - 1; draw(true); $('name').focus(); $('name').select(); };
+$('del').onclick = () => { const s = S(); if (s.vehicles.length && !confirm('Remove ' + s.name + ', ' + s.area + ' and its ' + s.vehicles.length + ' vehicles?')) return; D.splice(cur, 1); cur = Math.max(0, cur - 1); draw(true); };
 
 // ---------- vehicles
 function price(t) {
