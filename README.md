@@ -10,6 +10,7 @@ A static site with every vehicle in the mod: pictures, IDs, colours and handling
 ## Links you can share
 
 - `#aircraft`, `#cars`, `#planes`, `#helicopters`, `#bikes`, `#boats`, `#trains`, `#trailers`
+- `#police`, `#cars/taxis`, `#cars/police/vice-city`: a group, and a region if you want
 - `#v-411` opens one vehicle
 - `#credits` goes to the authors
 
@@ -19,6 +20,8 @@ At the top of `app.js`:
 
 - `COPY_PREFIX`: text in front of a copied ID. `''` copies `411`, `'/v '` copies `/v 411`.
 - `ROW`: the five vehicles in the first row. Run the builder again with `--redo --ids` for a new one, so it gets its larger picture.
+
+The groups (Police, Taxis, Sports cars, ...) are in `data/groups.js`: a name and a list of vehicle IDs each. A new car that is in no group shows up under Everyday cars.
 
 Colours and fonts are at the top of `style.css`.
 
