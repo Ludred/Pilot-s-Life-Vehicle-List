@@ -1,14 +1,28 @@
-# Project Eagle vehicles
+# Pilot's Life Vehicles
 
-A static site with every vehicle in the mod: pictures, IDs, colours and handling. No framework and no build step for the page itself. It also opens by double-clicking `index.html`.
+A static site with every vehicle on the server: pictures, IDs, colours, handling, dealerships and prices. No framework and no build step for the page itself. It also opens by double-clicking `index.html`.
 
-## Put it on GitHub Pages
+## Change dealerships and prices
 
-1. Make a new repository and push everything in this folder to it, including `.nojekyll`.
-2. On GitHub: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
+1. Open `editor.html` on the site (add `editor.html` to the end of the address).
+2. Pick a dealership, set its position, add vehicles and prices.
+3. Press **Copy file**, then **Open the file on GitHub**. Select everything there, paste, and commit.
+
+The site updates by itself a minute later. The editor sends nothing anywhere and keeps your draft in your browser. The data is in `data/dealerships.js`.
+
+## Update the map
+
+Needs Python with numpy and Pillow.
+
+```
+python tools/build_map.py radar.img
+```
+
+It reads the game's `radar.img` (radar00.txd and so on) and rewrites `map/` and `data/map.js`. To lay extra tiles on top, add `--over PL_radar_txd.zip SKP_radar_txd.zip`.
 
 ## Links you can share
 
+- `#dealerships`, `#dealerships/sports-cars`
 - `#aircraft`, `#cars`, `#planes`, `#helicopters`, `#bikes`, `#boats`, `#trains`, `#trailers`
 - `#police`, `#cars/taxis`, `#cars/police/vice-city`: a group, and a region if you want
 - `#v-411` opens one vehicle
@@ -16,14 +30,10 @@ A static site with every vehicle in the mod: pictures, IDs, colours and handling
 
 ## Things you may want to change
 
-At the top of `app.js`:
-
-- `COPY_PREFIX`: text in front of a copied ID. `''` copies `411`, `'/v '` copies `/v 411`.
-- `ROW`: the five vehicles in the first row. Run the builder again with `--redo --ids` for a new one, so it gets its larger picture.
-
-The groups (Police, Taxis, Sports cars, ...) are in `data/groups.js`: a name and a list of vehicle IDs each. A new car that is in no group shows up under Everyday cars.
-
-Colours and fonts are at the top of `style.css`.
+- `data/groups.js`: the groups (Police, Taxis, Sports cars, ...), a name and a list of vehicle IDs each. A new car that is in no group shows up under Everyday cars.
+- `COPY_PREFIX` at the top of `app.js`: text in front of a copied ID. `''` copies `411`, `'/v '` copies `/v 411`.
+- `ROW` at the top of `app.js`: the five vehicles in the first row. Run the builder again with `--redo --ids` for a new one, so it gets its larger picture.
+- Colours and fonts are at the top of `style.css`.
 
 ## Update the vehicles
 
@@ -36,4 +46,6 @@ python tools/build_site.py vehicles_upload
 
 The builder skips pictures that already exist, so you can stop it and start it again. `--redo --ids 411` draws one vehicle again. Names, handling and colours are read fresh every time.
 
-Don't push `vehicles_upload` to GitHub: those are other people's models. `.gitignore` already keeps it out.
+Don't push `vehicles_upload` or `radar.img` to GitHub: those are other people's files. `.gitignore` already keeps them out.
+
+The map view uses Leaflet (BSD 2-Clause, see `leaflet/LICENSE.txt`).

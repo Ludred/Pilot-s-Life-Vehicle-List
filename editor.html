@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dealership editor</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Dealership editor</h1><p>Changes stay in this browser until you put the file on GitHub. <a href="index.html#dealerships">Back to the site</a></p></div></header>
+<main class="wrap ed">
+  <nav aria-label="Dealerships"><div id="list"></div><button id="add">Add a dealership</button></nav>
+  <div id="form">
+    <section class="fields">
+      <label>Name<input id="name" autocomplete="off"></label>
+      <label>Position<input id="pos" autocomplete="off" placeholder="x, y (paste it from the game, or click the map)"></label>
+      <label>Note<input id="note" autocomplete="off" placeholder="Optional, for example VIP only"></label>
+      <div class="acts2"><button id="up">Move up</button><button id="down">Move down</button><button id="del">Remove dealership</button></div>
+    </section>
+    <div id="map" role="region" aria-label="Map, click to set the position"></div>
+    <h2>Vehicles <span id="n"></span></h2>
+    <div class="adder"><label>Add one<input id="find" type="search" autocomplete="off" placeholder="Name, ID or model"></label><div id="hits" role="listbox" aria-label="Matching vehicles" hidden></div></div>
+    <details><summary>Paste a list</summary>
+      <p>One vehicle per line: the ID or the name, then the price. For example <b>411 250000</b> or <b>Infernus $250,000</b>.</p>
+      <label class="sr" for="bulk">List of vehicles</label><textarea id="bulk" rows="6" spellcheck="false"></textarea>
+      <button id="dobulk">Add the list</button><p id="bulkmsg" role="status"></p>
+    </details>
+    <table><thead><tr><th class="sr">Picture</th><th>Vehicle</th><th>ID</th><th>Price</th><th>Note</th><th class="sr">Remove</th></tr></thead><tbody id="rows"></tbody></table>
+    <p id="none" class="soft">No vehicles here yet.</p>
+  </div>
+</main>
+<div class="save"><div class="wrap"><p id="status" role="status"></p><button id="reset">Discard my changes</button><button id="down2">Download file</button><button id="copy" class="main">Copy file</button><a id="gh" target="_blank" rel="noopener">Open the file on GitHub</a></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="data/vehicles.js"></script>
+<script src="data/dealerships.js"></script>
+<script src="data/map.js"></script>
+<script src="worldmap.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
