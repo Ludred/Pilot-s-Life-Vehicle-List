@@ -218,5 +218,98 @@ window.DEALERSHIPS = [
     {"id":607,"price":3000},
     {"id":608,"price":15000},
     {"id":611,"price":12500}
-  ] }
+  ] },
+  { "name": "LowRiders", "area": "Liberty City", "x": 14302.1, "y": 7867.5, "note": "", "vehicles": [
+    {"id":20247,"price":13500}
+  ] },
+  { "name": "Bike shop", "area": "Liberty City", "x": 14149.3, "y": 7733.8, "note": "Hogs & Cogs", "vehicles": [
+    {"id":20208,"price":5500},
+    {"id":20215,"price":4000},
+    {"id":20261,"price":9000},
+    {"id":20262,"price":7500},
+    {"id":20269,"price":2500},
+    {"id":20270,"price":2500},
+    {"id":20275,"price":8000},
+    {"id":20284,"price":6000},
+    {"id":20286,"price":3500}
+  ] },
+  { "name": "Boat Shop", "area": "Liberty City", "x": 14534.4, "y": 8367.1, "note": "", "vehicles": [
+    {"id":20223,"price":60000},
+    {"id":20226,"price":200000},
+    {"id":20233,"price":90000},
+    {"id":20248,"price":5000},
+    {"id":20257,"price":250000},
+    {"id":20291,"price":325000}
+  ] },
+  { "name": "Truck and Trailer", "area": "Liberty City", "x": 15355.7, "y": 7092.9, "note": "Two markers in the same building: Truck Dealership and Trailer Store", "vehicles": [
+    {"id":20196,"price":13500},
+    {"id":20205,"price":85300},
+    {"id":20273,"price":13000},
+    {"id":30225,"price":67800},
+    {"id":30226,"price":45000}
+  ] },
+  { "name": "Aircraft Store", "area": "Liberty City", "x": 12871.5, "y": 7617.7, "note": "", "vehicles": [
+    {"id":20172,"price":15000000},
+    {"id":20181,"price":1500000},
+    {"id":20189,"price":25000},
+    {"id":20191,"price":1500000},
+    {"id":20202,"price":1500000},
+    {"id":20204,"price":2000000},
+    {"id":20259,"price":2000000}
+  ] },
+  { "name": "Service Vehicles", "area": "Liberty City", "x": 12977.9, "y": 8164.4, "note": "", "vehicles": [
+    {"id":20171,"price":100000},
+    {"id":20185,"price":15000},
+    {"id":20186,"price":21000},
+    {"id":20190,"price":150000},
+    {"id":20193,"price":23000},
+    {"id":20195,"price":300000},
+    {"id":20249,"price":50000},
+    {"id":20251,"price":130000},
+    {"id":20252,"price":150000},
+    {"id":20253,"price":55000},
+    {"id":20254,"price":180000},
+    {"id":20255,"price":75000},
+    {"id":20256,"price":35000},
+    {"id":20267,"price":21800},
+    {"id":20271,"price":21500},
+    {"id":20272,"price":230000}
+  ] },
+  { "name": "Sports Cars", "area": "Liberty City", "x": 15561.5, "y": 9880.8, "note": "Wang Cars, Upstate Liberty City", "vehicles": [
+    {"id":20173,"price":55500},
+    {"id":20182,"price":200000},
+    {"id":20188,"price":31300},
+    {"id":20199,"price":340000},
+    {"id":20219,"price":12700},
+    {"id":20234,"price":11500},
+    {"id":20265,"price":22300},
+    {"id":20282,"price":16500},
+    {"id":20294,"price":85000}
+  ] },
+  { "name": "Civil Cars", "area": "Liberty City", "x": 14132.5, "y": 9518.6, "note": "Ottos Autos", "vehicles": [
+    {"id":20176,"price":21500},
+    {"id":20211,"price":25700},
+    {"id":20228,"price":2700},
+    {"id":20276,"price":2200}
+  ] },
+  { "name": "Saloons Shop", "area": "Liberty City", "x": 14128.1, "y": 9510.5, "note": "Ottos Autos", "vehicles": [
+    {"id":20192,"price":10300},
+    {"id":20198,"price":4100},
+    {"id":20200,"price":18500},
+    {"id":20206,"price":18700},
+    {"id":20207,"price":11300},
+    {"id":20231,"price":37500},
+    {"id":20232,"price":41400},
+    {"id":20237,"price":65500}
+  ] },
+  { "name": "Off Road Vehicles", "area": "Liberty City", "x": 14789.6, "y": 9825.5, "note": "Joe's Scrapyard", "vehicles": [
+    {"id":20175,"price":56000},
+    {"id":20201,"price":32500},
+    {"id":20208,"price":5200},
+    {"id":20209,"price":18500},
+    {"id":20217,"price":54100},
+    {"id":20280,"price":30500},
+    {"id":20184,"price":16900}
+  ] },
+  { "name": "Rare Vehicles", "area": "Liberty City", "x": 13119.3, "y": 8262.6, "note": "", "vehicles": [] }
 ];

@@ -9,6 +9,7 @@ Pictures that exist are kept, so it can be stopped and started again. --redo dra
 import sys,os,re,json,argparse,multiprocessing as mp
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); import veh
 from PIL import Image
+TYPO={'Macnhez':'Manchez'}  # names misspelled in the game files
 ROOT=os.path.dirname(H); AIR=('plane','heli'); R=None
 def views(v): return ['','side','rear'] if v['type'] in AIR else ['']
 CAM={'':'front34','side':'side','rear':'rear34'}
@@ -43,7 +44,7 @@ def main():
     m=re.search(r'# Compilation by (\S+)\s+Credits to (.*?)(?:\n|$)',cm); authors=sorted({a.strip() for a in m[2].split(',') if a.strip()},key=str.lower) if m else []
     L=[]
     for v in V:
-        s=v['stats'] or {}; r=re.sub(r'\s+vehicles$','',v['group'],flags=re.I); r={'PE':'Project Eagle'}.get(r,r); L.append(dict(id=v['id'],name=v['name'] or v['model'],model=v['model'],type=v['type'],region=r,mass=s.get('mass'),speed=s.get('max_velocity'),gears=s.get('gears'),drive=s.get('drive'),engine=s.get('engine'),colours=[[int(c) for c in k] for k in C.get(v['model'],[])],pics=[k for k in views(v) if os.path.exists(fn(v,k))] or None))
+        s=v['stats'] or {}; r=re.sub(r'\s+vehicles$','',v['group'],flags=re.I); r={'PE':'Project Eagle'}.get(r,r); L.append(dict(id=v['id'],name=TYPO.get(v['name'],v['name']) or v['model'],model=v['model'],type=v['type'],region=r,mass=s.get('mass'),speed=s.get('max_velocity'),gears=s.get('gears'),drive=s.get('drive'),engine=s.get('engine'),colours=[[int(c) for c in k] for k in C.get(v['model'],[])],pics=[k for k in views(v) if os.path.exists(fn(v,k))] or None))
     with open(os.path.join(ROOT,'data','vehicles.js'),'w',encoding='utf8') as f:
         f.write('// Made by tools/build_site.py, do not edit by hand.\nwindow.VEHICLES={"compiled":%s,\n"authors":%s,\n"palette":%s,\n"list":[\n'%(json.dumps(m[1] if m else None),json.dumps(authors,ensure_ascii=False),json.dumps(['#%02x%02x%02x'%p for p in P]))); f.write(',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in L)+'\n]};\n')
     print(len(L),'vehicles in the data,',sum(x['pics'] is not None for x in L),'with pictures,',len(authors),'authors')

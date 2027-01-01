@@ -22,9 +22,10 @@ window.WorldMap = (() => {
     return { map,
       draw(shops, on) {
         pins.clearLayers();
-        for (const s of shops.filter(placed)) {
+        for (const [i, s] of shops.filter(placed).entries()) {
+          const under = shops.filter(placed).slice(0, i).some(o => Math.hypot(o.x - s.x, o.y - s.y) < 60);      // same building: label below the point
           const t = document.createElement('span'); t.textContent = s.name;
-          L.marker(at(s), { icon: L.divIcon({ className: 'pin' + (s === on ? ' on' : ''), html: t, iconSize: null }), title: s.name + (s.area ? ', ' + s.area : ''), alt: s.name, keyboard: true, zIndexOffset: s === on ? 1000 : 0 }).on('click', () => pick && pick(s)).addTo(pins);
+          L.marker(at(s), { icon: L.divIcon({ className: 'pin' + (s === on ? ' on' : '') + (under ? ' under' : ''), html: t, iconSize: null }), title: s.name + (s.area ? ', ' + s.area : ''), alt: s.name, keyboard: true, zIndexOffset: s === on ? 1000 : 0 }).on('click', () => pick && pick(s)).addTo(pins);
         }
       },
       show(shops, on, zoom = M.top) {
